@@ -14,19 +14,29 @@ function resize(){
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);requestDraw();
 }
 function transform(){ctx.setTransform(dpr*camera.scale,0,0,dpr*camera.scale,dpr*(width/2-camera.x*camera.scale),dpr*(height/2-camera.y*camera.scale));}
+// Snap each visible tile's four shared boundaries to physical device pixels.
+// World coordinates and phase remain global; only raster placement changes by <1 px.
+function paintTile(t){
+ const screenX=x=>Math.round(dpr*(width/2+(x-camera.x)*camera.scale));
+ const screenY=y=>Math.round(dpr*(height/2+(y-camera.y)*camera.scale));
+ const ox=t.x*220,oy=t.y*220,x0=screenX(ox),x1=screenX(ox+220),y0=screenY(oy),y1=screenY(oy+220);
+ const sx=(x1-x0)/220,sy=(y1-y0)/220;
+ if(sx<=0||sy<=0)return;
+ ctx.save();ctx.setTransform(sx,0,0,sy,x0-ox*sx,y0-oy*sy);renderer.draw(t);ctx.restore();
+}
 function visible(x,y){const s=camera.scale;return Math.abs((x+0.5)*220-camera.x)<width/(2*s)+110&&Math.abs((y+0.5)*220-camera.y)<height/(2*s)+110;}
 function draw(){
  scheduled=false;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
  if(!ready)return;
  transform();
- for(const t of state.tiles)if(visible(t.x,t.y))renderer.draw(t);
+ for(const t of state.tiles)if(visible(t.x,t.y))paintTile(t);
  if($('guides').checked){
   ctx.lineWidth=2/camera.scale;ctx.setLineDash([6/camera.scale,4/camera.scale]);
   for(const p of legal){if(!visible(p.x,p.y))continue;ctx.fillStyle='#6f967b35';ctx.fillRect(p.x*220,p.y*220,220,220);ctx.strokeStyle='#4a7958';ctx.strokeRect(p.x*220+1,p.y*220+1,218,218);}
   ctx.setLineDash([]);
  }
  if(target&&visible(target.x,target.y)){
-  ctx.save();ctx.globalAlpha=.64;renderer.draw(M.tileAt(target.x,target.y,choice,state.worldSeed));ctx.restore();
+  ctx.save();ctx.globalAlpha=.64;paintTile(M.tileAt(target.x,target.y,choice,state.worldSeed));ctx.restore();
   ctx.lineWidth=3/camera.scale;ctx.strokeStyle='#426e4b';ctx.strokeRect(target.x*220+1,target.y*220+1,218,218);
  }
  pc.setTransform(1.2,0,0,1.2,0,0);pc.clearRect(0,0,220,220);
@@ -47,8 +57,8 @@ function refresh(){
  if(ready)report();requestDraw();
 }
 function choose(p){target=p;refresh();message(p?'Preview selected. Place tile to commit.':'Choose a highlighted square.');}
-function fit(){const xs=state.tiles.map(t=>t.x),ys=state.tiles.map(t=>t.y);const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);camera.x=(a+b+1)*110;camera.y=(c+d+1)*110;camera.scale=Math.max(.035,Math.min(1.4,width/((b-a+3)*220),height/((d-c+3)*220)));requestDraw();}
-function zoom(f,x=width/2,y=height/2){const old=camera.scale,next=Math.max(.035,Math.min(3,old*f));camera.x+=(x-width/2)*(1/old-1/next);camera.y+=(y-height/2)*(1/old-1/next);camera.scale=next;requestDraw();}
+function fit(){const xs=state.tiles.map(t=>t.x),ys=state.tiles.map(t=>t.y);const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);camera.x=(a+b+1)*110;camera.y=(c+d+1)*110;camera.scale=Math.max(.002,Math.min(1.4,width/((b-a+3)*220),height/((d-c+3)*220)));requestDraw();}
+function zoom(f,x=width/2,y=height/2){const old=camera.scale,next=Math.max(.002,Math.min(3,old*f));camera.x+=(x-width/2)*(1/old-1/next);camera.y+=(y-height/2)*(1/old-1/next);camera.scale=next;requestDraw();}
 function screen(e){const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};}
 function world(p){return {x:Math.floor((camera.x+(p.x-width/2)/camera.scale)/220),y:Math.floor((camera.y+(p.y-height/2)/camera.scale)/220)};}
 function commit(){if(!ready||!target)return;try{state=M.place(state,target.x,target.y,choice);target=null;refresh();message('Tile placed. Choose another tile or position.');}catch(e){message(e.message);}}

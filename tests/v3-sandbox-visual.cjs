@@ -49,6 +49,13 @@ async function run(){
  await page.goto('http://127.0.0.1:8765/playable-v3.html');
  await page.waitForFunction(()=>window.YangzhouV3SandboxUI?.ready(),null,{timeout:120000});
  await page.waitForTimeout(300);
+ // Core controls must be visible without scrolling the compact dock.
+ const dock=await page.evaluate(()=>{
+  const a=document.querySelector('aside').getBoundingClientRect();
+  const ids=['status','selectTile','rotate','variant','positions','place','undo','reset','save','load','export','import','guides'];
+  return ids.map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,visible:r.top>=a.top-1&&r.bottom<=a.bottom+1&&r.right<=a.right+1&&r.left>=a.left-1};});
+ });
+ A(dock.every(x=>x.visible),label+' dock: '+JSON.stringify(dock));
  A.match(await page.locator('#status').textContent(),/42 \/ 42/);
  A.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  A(await page.locator('#board').evaluate(c=>c.getBoundingClientRect().height>=150));
@@ -62,6 +69,24 @@ async function run(){
  await page.locator('#rotate').click();A.equal(await page.evaluate(()=>window.YangzhouV3SandboxUI.choice().rotation),1);
  await page.locator('#variant').click();A.equal(await page.evaluate(()=>window.YangzhouV3SandboxUI.choice().variant),1);
  await page.locator('#plus').click();await page.waitForTimeout(150);await snap(page,label+'-detail');
+ // Transparent raster gaps at fractional zoom were visible in the old PNGs.
+ // Across the committed shared edge, all interior pixels must now be opaque.
+ await page.locator('#guides').uncheck();
+ for(let i=0;i<3;i++){
+  await page.waitForTimeout(120);
+  const proof=await page.evaluate(()=>{
+   const ui=window.YangzhouV3SandboxUI,c=document.getElementById('board'),b=c.getBoundingClientRect(),cam=ui.camera(),tiles=ui.state().tiles;
+   const dpr=c.width/b.width,dy=c.height/b.height;
+   const t=tiles[0],n=tiles[1],px=x=>Math.round(dpr*(b.width/2+(x-cam.x)*cam.scale)),py=y=>Math.round(dy*(b.height/2+(y-cam.y)*cam.scale));
+   const horizontal=t.x===n.x;
+   const wx=horizontal?(t.x+.5)*220:Math.max(t.x,n.x)*220,wy=horizontal?Math.max(t.y,n.y)*220:(t.y+.5)*220;
+   const x=px(wx),y=py(wy),ctx=c.getContext('2d'),data=ctx.getImageData(x-3,y-3,6,6).data;
+   return {minAlpha:Math.min(...Array.from(data).filter((_,i)=>i%4===3)),scale:cam.scale};
+  });
+  A.equal(proof.minAlpha,255,label+' raster join '+JSON.stringify(proof));
+  await page.locator('#minus').click();
+ }
+ await page.locator('#guides').check();
  await page.locator('#file').setInputFiles({name:'city.json',mimeType:'application/json',buffer:Buffer.from(raw)});
  await page.waitForFunction(()=>window.YangzhouV3SandboxUI.state().tiles.length===80);
  await page.waitForTimeout(350);await snap(page,label+'-irregular');
