@@ -109,3 +109,6 @@ jobs:
           node scripts/validate_art_batch_01.cjs
           node tests/scoring-contract.cjs
           node scripts/validate_street_pair.cjs
+          node --check assets/v3/sandbox-renderer.js
+          node --check assets/v3/sandbox-ui.js
+          node tests/v3-sandbox.cjs
