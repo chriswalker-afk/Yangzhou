@@ -30,13 +30,13 @@ function compositor(ctx,a){
  const paint={stone:patterns.stone,water:patterns.water,pathVerge:'#b7a58b',pathContact:'#84947c',canalBank:'#b5a38a',canalContact:'#5e8075',bridgeEdge:'#b4a990',bridgeContact:'#6e8176'};
  const cache=new Map();
  function entry(t){const k=[t.x,t.y,t.id,t.rotation,t.variant,t.seed].join(':');if(!cache.has(k)){if(cache.size>=400)cache.clear();cache.set(k,M.compose(t));}return cache.get(k);}
- function draw(t,{fine=true}={}){
+ function draw(t,{fine=true,paintedEdges=true}={}){
   const e=entry(t),ox=t.x*220,oy=t.y*220;
   ctx.save();ctx.beginPath();ctx.rect(ox,oy,220,220);ctx.clip();
   ctx.fillStyle=patterns.grass;ctx.fillRect(ox,oy,220,220);
   E.draw(ctx,E.compile(G.compile(t.edges)),paint,{x:ox,y:oy,edges:true,bridgeSpriteMode:t.edges.join('')==='WSWS',
-    paintedBankOverlay:(c,compiled,p)=>bank.draw(c,compiled,a.bankImage,p),
-    paintedVergeOverlay:(c,compiled,p)=>verge.draw(c,compiled,a.vergeImage,p)});
+    paintedBankOverlay:paintedEdges?(c,compiled,p)=>bank.draw(c,compiled,a.bankImage,p):undefined,
+    paintedVergeOverlay:paintedEdges?(c,compiled,p)=>verge.draw(c,compiled,a.vergeImage,p):undefined});
   if(e.model&&e.audit.valid){
    if(e.model.id==='rectangle')paving.paint(ctx,e.tile,e.model,a.pavingImage,{valid:true});
    walkway.paint(ctx,e.tile,e.model,W.compile(e.model),a.walkwayImage,{valid:true});
@@ -47,7 +47,7 @@ function compositor(ctx,a){
    if(!result.drawn)throw Error('Wall rendering rejected: '+result.issues.join('; '));
   }
   if(fine)F.draw(ctx,{tiles:[{tile:e.tile,art:e.details}]},a.images);
-  if(e.bridgeGap){ctx.fillStyle='#f4e8c8';ctx.fillRect(ox+38,oy+8,144,19);ctx.font='11px system-ui';ctx.fillStyle='#6a472a';ctx.textAlign='center';ctx.fillText('Bridge art pending',ox+110,oy+21);}
+  if(e.bridgeGap){ctx.fillStyle='#f4e8c8';ctx.fillRect(ox+9,oy+9,83,28);ctx.font='10px system-ui';ctx.fillStyle='#6a472a';ctx.textAlign='center';ctx.fillText('Bridge art',ox+50.5,oy+20);ctx.fillText('pending',ox+50.5,oy+32);}
   ctx.restore();return e;
  }
  return {draw,entry};
