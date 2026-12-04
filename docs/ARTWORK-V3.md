@@ -30,12 +30,14 @@ Static layers 1–3 may be precomposed or cached into a single texture per tile/
 
 ## Canonical topology geometry
 
+**Current PR61 contract:** V3 roads are 28 units, canals 88 units, tiles 220 units. Older pilot descriptions below are historical; V2 remains 44 units. The bridge sprite envelope is 88 × 44 and does not define road width.
+
 The canonical coordinate square is **220 × 220 world units**. N/E/S/W edge symbols: `L` = land, `S` = street, `W` = water. Draw shapes in local tile coordinates but sample repeating world textures from global board coordinates so neighbouring tiles share the same material phase.
 
 | Edge type | Exact centred opening | Edge range | At 1254 px |
 | --- | --- | --- | --- |
 | Land `L` | No street/water | none | none |
-| Stone street `S` | 44 / 220 = 20% | 40–60% | approx. 502–752 px |
+| Stone street `S` | 28 / 220 ≈ 12.73% | 43.64–56.36% | approx. 547–707 px |
 | Canal `W` | 88 / 220 = 40% | 30–70% | approx. 376–878 px |
 
 Use the relevant axis: horizontal position on north/south edges; vertical position on east/west edges. The full aperture includes the visible paved or water material, not just the centreline. Pixel tests allow at most one pixel for rasterisation/antialiasing; canonical vector geometry has **zero** tolerance.
