@@ -1,5 +1,7 @@
 # Yangzhou · A Living Scroll
 
+> **PR62 experimental deck mode:** [Draw and build](deck-v3.html) · [Free-build sandbox](playable-v3.html) · [PR62 scope](docs/PR62.md). Separate saves, finite seeded draws and curated upright tile identities; no scoring or multiplayer yet.
+
 > **PR61 experimental playable V3 sandbox:** [Build a city](playable-v3.html) · [Scope and acceptance](docs/PR61.md). Uses the existing layered art library and all 20 topology signatures. V3 roads 28, canals 88, tiles 220 world units; V2 remains unchanged. Missing bridge orientation is explicitly diagnostic. No production art/scoring approval implied.
 
 > **Layer 2 tile-owned large details (V3, experimental):** [Inspect the new standalone tile-composition lab](layer2-lab-v3.html). A single transparent `Courtyard Hall 01` **artwork candidate** is stored as an original PNG and an exact lossless WebP. Per-tile local anchors, repeatable seeds, physical footprint exclusion zones, a portable tile JSON model, and tests across all 20 topology signatures prepare the artwork for future tile placement. This does **not** activate V3 in the playable V2 game or imply that the candidate building is historically/artfully approved. The V3 layering continues to use the existing material and painted edge library.

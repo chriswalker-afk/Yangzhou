@@ -112,3 +112,10 @@ jobs:
           node --check assets/v3/sandbox-renderer.js
           node --check assets/v3/sandbox-ui.js
           node tests/v3-sandbox.cjs
+
+          node --check assets/v3/tile-catalogue.js
+          node --check assets/v3/deck-model.js
+          node tests/v3-deck.cjs
+
+          node --check assets/v3/deck-ui.js
+          node --check tests/v3-deck-visual.cjs

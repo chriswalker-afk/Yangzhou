@@ -25,11 +25,11 @@ async function load(){
  if(Object.keys(base.images).length!==3||Object.keys(faceResult.images).length!==2)throw Error('Required materials missing');
  return {images:Object.fromEntries(pairs),base:base.images,roofImage,faceResult,pavingImage,walkwayImage,gateImage,bankImage,vergeImage};
 }
-function compositor(ctx,a){
+function compositor(ctx,a,compose=M.compose){
  const patterns=Object.fromEntries(materials.ids.map(id=>[id,materials.makePattern(ctx,a.base[id],materials.periodById[id])]));
  const paint={stone:patterns.stone,water:patterns.water,pathVerge:'#b7a58b',pathContact:'#84947c',canalBank:'#b5a38a',canalContact:'#5e8075',bridgeEdge:'#b4a990',bridgeContact:'#6e8176'};
  const cache=new Map();
- function entry(t){const k=[t.x,t.y,t.id,t.rotation,t.variant,t.seed].join(':');if(!cache.has(k)){if(cache.size>=400)cache.clear();cache.set(k,M.compose(t));}return cache.get(k);}
+ function entry(t){const k=[t.x,t.y,t.id,t.rotation,t.variant,t.seed,t.identity||'',t.cardId||''].join(':');if(!cache.has(k)){if(cache.size>=400)cache.clear();cache.set(k,compose(t));}return cache.get(k);}
  function draw(t,{fine=true,paintedEdges=true}={}){
   const e=entry(t),ox=t.x*220,oy=t.y*220;
   ctx.save();ctx.beginPath();ctx.rect(ox,oy,220,220);ctx.clip();
