@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yangzhou — Tile deck</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee9dc;color:#34483e;font:15px system-ui,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid #c9c4ad;background:#f8f4e8}h1{font:600 24px Georgia,serif;margin:0}small{color:#56675b}a{color:#41634c}main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;padding:12px;height:calc(100dvh - 65px);min-height:300px}.board{min-height:0;min-width:0;position:relative;border:1px solid #b8b8a3;border-radius:8px;overflow:hidden;background:#ded9c9}canvas#board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas#board:active{cursor:grabbing}.maptools{position:absolute;top:9px;left:9px;display:flex;gap:4px}.maptools button{background:#fbf8ef}aside{min-height:0;overflow:auto;background:#f8f4e8;border:1px solid #c9c4ad;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:9px}h2{font:600 18px Georgia;margin:0}.picker{display:flex;flex-direction:column;gap:7px;min-width:0}.choice{display:grid;gap:6px;min-width:0}.preview{width:132px;height:132px;align-self:center;border:1px solid #b5b8a1}button,select,input{font:inherit;color:inherit;max-width:100%}button,select{border:1px solid #b6b7a1;border-radius:5px;background:#f2eee0;padding:7px 10px}button{cursor:pointer}button:disabled{opacity:.48;cursor:default}button.primary{background:#47694f;color:white}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #986c35;outline-offset:2px}.row{display:flex;gap:5px;flex-wrap:nowrap}.row>*{flex:1;min-width:0}label{font-size:13px;min-width:0}#status,#hint,#inspect,#signature{margin:0;line-height:1.25;overflow-wrap:anywhere}#status,#hint,#inspect{font-size:12px}#status[data-error=true]{color:#9d382a}#file{display:none}#positions,#selectTile{width:100%;display:block}.muted{font-size:12px}#inspect:empty{display:none}.placement{display:grid;gap:5px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.guide{display:flex;align-items:center;gap:4px}.guide input{margin:0}
+@media(max-width:900px) and (max-height:550px), (max-width:700px){header{padding:7px 10px}h1{font-size:19px}header small{display:none}main{height:calc(100dvh - 37px);padding:6px;gap:6px;min-height:0}aside{padding:7px;gap:5px;overflow:auto}h2{font-size:16px}.picker{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px;align-items:center}.preview{width:76px;height:76px}.choice{gap:3px}button,select{font-size:12px;padding:5px 6px;min-height:28px}.placement{grid-template-columns:minmax(0,1fr) auto;align-items:end}.actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.maptools button{min-width:34px}#signature,#status,#hint,#inspect{font-size:11px}.guide{font-size:11px}.row{gap:3px}.row button{white-space:nowrap}}
+@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:minmax(160px,1fr) auto}aside{max-height:45dvh}.picker{grid-template-columns:88px minmax(0,1fr)}.preview{width:88px;height:88px}}
+@media(max-width:900px) and (max-height:550px) and (min-width:701px){main{grid-template-columns:minmax(0,1fr) 300px}.picker{grid-template-columns:68px minmax(0,1fr)}.preview{width:68px;height:68px}}
+header nav{display:flex;gap:10px;white-space:nowrap;font-size:14px}
+#identity{font:600 16px Georgia,serif;overflow-wrap:anywhere}#catalogueDialog{width:min(920px,94vw);max-height:88dvh;color:#34483e;background:#f8f4e8;border:1px solid #b5b8a1;border-radius:9px;padding:12px;overflow:auto}#catalogueDialog::backdrop{background:#33453d80}.dialoghead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#f8f4e8;padding:5px 0;z-index:1}#catalogueCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}.identity-card{border:1px solid #c9c4ad;border-radius:6px;padding:8px;display:grid;gap:5px;align-content:start}.identity-card canvas{width:100%;aspect-ratio:1;display:block;background:#ded9c9}.identity-card h3{font:600 15px Georgia;margin:0}.identity-card p{font-size:12px;margin:0}.identity-card select{width:100%;font-size:12px}#inspect{max-height:30px;overflow:auto}
+@media(max-width:900px) and (max-height:550px), (max-width:700px){#identity{font-size:14px}header nav{gap:6px;font-size:12px}header nav button{min-height:26px}#catalogueCards{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}#hint{min-height:14px}}
+</style></head>
+<body><header><div><h1>Yangzhou · Tile deck</h1><small>V3 experimental finite deck · original painted candidates</small></div><nav aria-label="Game modes"><a href="playable-v3.html">Free build</a><button id="catalogue">Catalogue</button></nav></header>
+<main><section class="board" aria-label="City board"><canvas id="board" tabindex="0" aria-label="City map; drag or use arrows to pan, plus and minus to zoom. Use placement selector to place with keyboard."></canvas><div class="maptools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button></div></section>
+<aside><h2>Draw and build</h2><p id="status" role="status">Verifying artwork…</p>
+<div class="picker"><canvas class="preview" width="264" height="264" id="preview" aria-label="Selected tile artwork"></canvas><div class="choice">
+<strong id="identity">Current card</strong><div class="row"><button id="rotate">Rotate ↻</button><button id="discard" disabled>Discard</button></div>
+<p id="signature" class="muted"></p></div></div>
+<div class="placement"><label>Legal position <select id="positions"></select></label><button class="primary" id="place" disabled>Place tile</button></div>
+<p id="hint" role="status">Choose a legal position.</p><p id="inspect" class="muted" aria-live="polite"></p>
+<div class="actions"><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save</button><button id="load">Load</button><button id="export">Export</button><button id="import">Import</button><input id="file" type="file" accept=".json,application/json"></div>
+<label class="guide"><input type="checkbox" id="guides" checked> Show placement guides</label></aside></main>
+<dialog id="catalogueDialog" aria-labelledby="catalogueTitle"><div class="dialoghead"><h2 id="catalogueTitle">Tile catalogue</h2><button id="closeCatalogue">Close</button></div><p class="muted">Compass-upright painted candidates. Access and boundary claims are deliberately limited to represented features.</p><div id="catalogueCards"></div></dialog>
+<script src="tile-topology.js"></script>
+<script src="assets/v3/base-geometry.js"></script>
+<script src="assets/v3/material-runtime.js"></script>
+<script src="assets/v3/edge-system.js"></script>
+<script src="assets/v3/canal-bank-art.js"></script>
+<script src="assets/v3/path-verge-art.js"></script>
+<script src="assets/v3/layer2-placements.js"></script>
+<script src="assets/v3/wall-geometry.js"></script>
+<script src="assets/v3/wall-profile.js"></script>
+<script src="assets/v3/wall-roof-texture.js"></script>
+<script src="assets/v3/wall-face-materials.js"></script>
+<script src="assets/v3/courtyard-paving.js"></script>
+<script src="assets/v3/courtyard-walkway.js"></script>
+<script src="assets/v3/moon-gate-frame.js"></script>
+<script src="assets/v3/seven-candidates.js"></script>
+<script src="assets/v3/all-layer2-review.js"></script>
+<script src="assets/v3/layer3-fine-details.js"></script>
+<script src="assets/v3/sandbox-model.js"></script>
+<script src="assets/v3/sandbox-renderer.js"></script>
+<script src="assets/v3/tile-catalogue.js"></script>
+<script src="assets/v3/deck-model.js"></script>
+<script src="assets/v3/deck-ui.js"></script>
+</body></html>
