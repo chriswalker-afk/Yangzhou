@@ -87,9 +87,9 @@ async function main(){
   await shot(page,label+'-catalogue-gardens');
   const tea=page.locator('[data-identity="tea-street"]');await tea.scrollIntoViewIfNeeded();
   await shot(page,label+'-catalogue-commerce');
+  const bridge=page.locator('[data-identity="stone-bridge"]');await bridge.scrollIntoViewIfNeeded();A.equal(await bridge.locator('option').count(),1);
   const scrollBounds=await page.evaluate(()=>{const h=document.querySelector('.dialoghead').getBoundingClientRect(),c=document.getElementById('catalogueCards').getBoundingClientRect();return {headerBottom:h.bottom,cardsTop:c.top,scroll:document.getElementById('catalogueCards').scrollTop};});
   A(scrollBounds.headerBottom<=scrollBounds.cardsTop&&scrollBounds.scroll>0,JSON.stringify(scrollBounds));
-  const bridge=page.locator('[data-identity="stone-bridge"]');await bridge.scrollIntoViewIfNeeded();A.equal(await bridge.locator('option').count(),1);
   await shot(page,label+'-catalogue-bridge');
   await page.locator('#closeCatalogue').click();
   await importState(page,blocked);await dock(page,label+' discard');
