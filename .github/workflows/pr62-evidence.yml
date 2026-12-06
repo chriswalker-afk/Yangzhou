@@ -47,7 +47,7 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, hashlib, base64, struct
           rows = []
-          for stage, expected in [('pr61',4),('pr62',6)]:
+          for stage, expected in [('pr61',4),('pr62',7)]:
               manifest = pathlib.Path(f'artifacts/v3/{stage}/manifest.json')
               if not manifest.exists(): raise SystemExit(f'No {stage} screenshot manifest')
               subset = json.loads(manifest.read_text())
@@ -64,5 +64,5 @@ jobs:
               for i in range(0, len(encoded), 12000):
                   print('PNG64 ' + encoded[i:i+12000])
               print('PNGEND ' + p.name)
-          assert len(rows) == 10, f'Expected ten original screenshots, got {len(rows)}'
+          assert len(rows) == 11, f'Expected eleven original screenshots, got {len(rows)}'
           PY

@@ -71,7 +71,24 @@ async function main(){
   A.equal(await page.locator('.identity-card').count(),19);
   const catalogue=await page.locator('.identity-card').evaluateAll(cards=>cards.map(c=>({id:c.dataset.identity,orientations:c.querySelector('select').options.length,visible:c.querySelector('canvas').getContext('2d').getImageData(0,0,1,1).data[3]===255})));
   A(catalogue.every(x=>x.visible&&x.orientations===C.rotations(x.id).length));
+  const allRendered=await page.locator('.identity-card').evaluateAll(cards=>cards.flatMap(c=>{
+   const select=c.querySelector('select'),canvas=c.querySelector('canvas'),ctx=canvas.getContext('2d');
+   const results=[];
+   for(const opt of select.options){
+    select.value=opt.value;select.dispatchEvent(new Event('change'));
+    const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    let transparent=0;for(let i=3;i<data.length;i+=4)if(data[i]!==255)transparent++;
+    results.push({identity:c.dataset.identity,orientation:opt.value,transparent});
+   }
+   select.selectedIndex=0;select.dispatchEvent(new Event('change'));
+   return results;
+  }));
+  A.equal(allRendered.length,30);A(allRendered.every(v=>v.transparent===0),JSON.stringify(allRendered));
   await shot(page,label+'-catalogue-gardens');
+  const tea=page.locator('[data-identity="tea-street"]');await tea.scrollIntoViewIfNeeded();
+  await shot(page,label+'-catalogue-commerce');
+  const scrollBounds=await page.evaluate(()=>{const h=document.querySelector('.dialoghead').getBoundingClientRect(),c=document.getElementById('catalogueCards').getBoundingClientRect();return {headerBottom:h.bottom,cardsTop:c.top,scroll:document.getElementById('catalogueCards').scrollTop};});
+  A(scrollBounds.headerBottom<=scrollBounds.cardsTop&&scrollBounds.scroll>0,JSON.stringify(scrollBounds));
   const bridge=page.locator('[data-identity="stone-bridge"]');await bridge.scrollIntoViewIfNeeded();A.equal(await bridge.locator('option').count(),1);
   await shot(page,label+'-catalogue-bridge');
   await page.locator('#closeCatalogue').click();
