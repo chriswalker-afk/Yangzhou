@@ -15,7 +15,9 @@ A calm, competitive 2–4-player tile-laying game in an eighteenth-century Yangz
 - The present Ge Garden's 1818 construction date falls outside this setting; avoid anachronistic depictions of that specific later garden.
 - Acquire cultural/historical review before labelling assets authentic or releasing as educational history.
 
-## Artwork pipeline status (11 November 2026)
+## Artwork pipeline status (11 November 2026; historical)
+
+**PR61 update:** the separate V3 experimental sandbox uses 28-unit street and 88-unit canal mouths on 220-unit tiles. V2 topology widths remain unchanged; the seven scoring activities remain a future implementation.
 
 The [V3 Living Layer System](ARTWORK-V3.md) is being explored separately from the live V2 independent-painting renderer. V3 proposes mathematically exact land/street/canal masks; shared painted ground, paving and water materials; reusable upright architectural/tree components; deterministic fine detail; and separately composited animation. Its materials are **not yet created or approved**. The current V2 documentation is archived as its own valid historical contract; do not substitute prototype geometry or flat colours for finished player-facing art.
 

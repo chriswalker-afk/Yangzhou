@@ -49,7 +49,7 @@ Historically grounded direction: Yangzhou's 18th-century salt-merchant gardens c
 
 | Order | New asset | Why it matters | Composition contract |
 |---:|---|---|---|
-| **1** | **Stone Bridge Parapets 01** | Painted bridge candidate now committed; connected-edge appearance still needs visual approval | Exact **88-unit canal span × 44-unit road width**; ordinary street texture stops at the banks, canal water remains beneath the transparent bridge sprite; no extra stone or road underlay |
+| **1** | **Stone Bridge Parapets 01** | Painted bridge candidate now committed; connected-edge appearance still needs visual approval | Exact **88-unit canal span × 44-unit artwork envelope height**; ordinary street texture stops at the banks, canal water remains beneath the transparent bridge sprite; no extra stone or road underlay |
 | **2** | **Street Shopfront 01** | Without street-front architecture, connected road tiles look like empty garden land | One south-facing compact shop with eaves, timber shutters and walkway-facing entry; no building into road core |
 | **3** | **Covered Garden Corridor 01** | Adds intentional links between a hall, side wing and pavilion; breaks up single-building courtyards | Footprint follows planned walkable corridor, does not block gate or cross roof coping; geometry-owned connection endpoints |
 | **4** | **Waterside Pavilion 01** | Creates a true waterside scene without repeating the landing garden | Separate south-facing pavilion on the north bank, with shadow on land and no water-mask modification |
@@ -82,7 +82,7 @@ All newly commissioned Layer 2 artwork should start with [the reusable V3 asset 
 
 ## 4. Rules to retain
 
-- Original **220×220** tile coordinates; connect only with exact **44-unit street** or **88-unit canal** mouths.
+- Original **220×220** tile coordinates; connect only with exact **28-unit V3 street** or **88-unit canal** mouths.
 - All original paintings **compass-upright**; never simply rotate a roof, moon gate, portal or landing to manufacture a missing orientation.
 - Keep **Layer 1A geography**, **Layer 1B textures** and **Layer 2 architectural sprites** independent.
 - No fences, wings or trees may block true walk-through moon gates, the courtyard's own path, bridge routes or bank safety margins.
