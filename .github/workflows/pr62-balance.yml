@@ -1,0 +1,22 @@
+name: PR62 seeded deck balance
+on:
+  push:
+    branches: ["feat/pr62-tile-identities-and-deck"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/v3-deck.cjs
+      - run: node tests/v3-deck-balance.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr62-deck-balance
+          path: artifacts/v3/pr62/balance.json

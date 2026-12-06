@@ -43,7 +43,7 @@ const list=[
  authored('rock-garden','Rock garden','garden','garden-grove','rockery-two',[Ftr('garden','garden',110,110,{boundary:'open',eligibility:'not-enclosed'})],'Open rockery, no perimeter claim.'),
  authored('pavilion-garden','Pavilion garden','garden','garden-grove','pavilion-garden',[Ftr('pavilion','pavilion',110,103,{views:['garden'],eligibility:'street-access-pending'}),Ftr('garden','garden',110,150,{boundary:'open'})],'Pavilion present; no connected street on this tile.'),
  authored('plum-garden','Plum blossom garden','garden','garden-grove','plum-garden',[Ftr('garden','garden',110,112,{boundary:'open'})],'Open garden with plum blossom.'),
- authored('courtyard-hall','Courtyard hall','residential','garden-grove','hall-step',[Ftr('hall','hall',110,109),Ftr('compound','courtyard',110,110,{boundary:'walled-local',eligibility:'street-access-pending'}),Ftr('gate','gate',110,174,{eligibility:'street-access-pending'})],'Real local enclosure and threshold, not street-connected.'),
+ authored('courtyard-hall','Courtyard hall','residential','garden-grove','hall-step',[Ftr('hall','hall',110,109),Ftr('compound','courtyard',110,110,{boundary:'walled-local',eligibility:'street-access-pending'}),Ftr('gate','gate',110,178,{eligibility:'street-access-pending'})],'Real local enclosure and threshold, not street-connected.'),
  authored('small-residence','Small residence','residential','garden-grove','small-residence',[Ftr('house','residence',110,107),Ftr('compound','courtyard',110,110,{boundary:'walled-local',eligibility:'street-access-pending'})],'Local enclosure; future access link required.'),
  authored('courtyard-wing','Courtyard wing','residential','garden-grove','courtyard-wing',[Ftr('wing','residence',110,110,{eligibility:'not-enclosed'})],'Standalone wing; no complete compound claim.'),
  authored('tea-street','Teahouse street','commercial','street-straight','tea-house',[Ftr('tea','teahouse',110,52,{amenities:['tea'],eligibility:'street-access-pending'})],'Teahouse fronts an east–west street. No drawn connector yet; access not certified.'),
@@ -55,7 +55,7 @@ const list=[
  authored('south-landing','South-bank landing','waterside','canal-straight','south-bank-landing',[Ftr('landing','landing',110,183.5,{eligibility:'water-access-pending'})],'South-bank structure stops on dry land; no navigable access certified.'),
  authored('waterside-pavilion','Waterside pavilion','waterside','canal-straight','waterside-pavilion',[Ftr('pavilion','pavilion',110,35,{views:['water'],eligibility:'street-access-pending'})],'Water view; no street access.'),
  routeOnly('quiet-canal','Quiet canal','waterside','canal-straight','garden-rockery-01'),
- routeOnly('canal-bend','Willow-bank canal bend','waterside','canal-bend','garden-rockery-01'),
+ routeOnly('canal-bend','Canal bend','waterside','canal-bend','garden-rockery-01'),
  authored('stone-bridge','Stone footbridge','bridge','stone-bridge','bridge',[Ftr('bridge','scenic-bridge',110,110,{access:{route:'street',anchor:[110,110]},waterPassage:true})],'Painted east–west bridge only. Street and water remain distinct.'),
  routeOnly('canal-junction','Canal junction','waterside','canal-junction','garden-rockery-01')
 ];

@@ -8,7 +8,7 @@
 const VERSION=2,DEFAULT_SEED=20261207,DEFAULT_MIX='balanced';
 const mixes=Object.freeze({
  balanced:Object.freeze({'willow-grove':2,'rock-garden':2,'pavilion-garden':2,'plum-garden':1,'courtyard-hall':2,'small-residence':2,'courtyard-wing':1,'tea-street':3,'shop-street':3,'quiet-street':6,'street-corner':10,'crossroads':4,'north-landing':2,'south-landing':2,'waterside-pavilion':2,'quiet-canal':6,'canal-bend':10,'stone-bridge':6,'canal-junction':6}),
- landscape:Object.freeze({'willow-grove':3,'rock-garden':3,'pavilion-garden':3,'plum-garden':2,'courtyard-hall':3,'small-residence':2,'courtyard-wing':2,'tea-street':3,'shop-street':3,'quiet-street':5,'street-corner':8,'crossroads':3,'north-landing':2,'south-landing':2,'waterside-pavilion':2,'quiet-canal':5,'canal-bend':8,'stone-bridge':5,'canal-junction':6})
+ landscape:Object.freeze({'willow-grove':3,'rock-garden':3,'pavilion-garden':3,'plum-garden':2,'courtyard-hall':3,'small-residence':2,'courtyard-wing':2,'tea-street':3,'shop-street':3,'quiet-street':6,'street-corner':8,'crossroads':3,'north-landing':2,'south-landing':2,'waterside-pavilion':2,'quiet-canal':6,'canal-bend':8,'stone-bridge':5,'canal-junction':6})
 });
 const uint=x=>Number.isInteger(x)&&x>=0&&x<=4294967295;
 const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;};
