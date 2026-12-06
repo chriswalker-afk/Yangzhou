@@ -1,0 +1,68 @@
+name: PR62 focused original PNG evidence
+on:
+  push:
+    branches: ["feat/pr62-tile-identities-and-deck"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    name: Evidence ${{ matrix.viewport }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ["1440x900", "1024x768", "768x1024", "844x390", "390x844"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Exercise actual sandbox and capture original PNGs
+        env:
+          PR61_VIEWPORT: ${{ matrix.viewport }}
+          PR62_VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pr61-http.log 2>&1 &
+          sleep 2
+          node tests/v3-sandbox-visual.cjs
+          node tests/v3-deck-visual.cjs
+      - name: Preserve original PNG evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr62-original-${{ matrix.viewport }}
+          path: |
+            artifacts/v3/pr61/
+            artifacts/v3/pr62/
+          retention-days: 14
+      - name: Verify manifest and transport original PNG bytes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, hashlib, base64, struct
+          rows = []
+          for stage, expected in [('pr61',4),('pr62',6)]:
+              manifest = pathlib.Path(f'artifacts/v3/{stage}/manifest.json')
+              if not manifest.exists(): raise SystemExit(f'No {stage} screenshot manifest')
+              subset = json.loads(manifest.read_text())
+              assert len(subset) == expected, (stage,len(subset))
+              rows.extend(subset)
+          for row in rows:
+              p = pathlib.Path(row['path'])
+              b = p.read_bytes()
+              assert len(b) == row['bytes'] and hashlib.sha256(b).hexdigest() == row['sha256']
+              assert b[:8] == b'\x89PNG\r\n\x1a\n'
+              w,h = struct.unpack('>II', b[16:24])
+              encoded = base64.b64encode(b).decode()
+              print(f"PNGSTART {p.name} {w} {h} {len(b)} {row['sha256']}")
+              for i in range(0, len(encoded), 12000):
+                  print('PNG64 ' + encoded[i:i+12000])
+              print('PNGEND ' + p.name)
+          assert len(rows) == 10, f'Expected ten original screenshots, got {len(rows)}'
+          PY

@@ -10,7 +10,7 @@ function resetRotation(){rotation=card()?C.rotations(card().identity)[0]:0;targe
 resetRotation();
 function status(s,error=false){$('status').textContent=s;$('status').dataset.error=String(error);}
 function message(s){$('hint').textContent=s;}
-function report(){status('42 / 42 verified · '+D.remaining(state)+' left · '+(state.tiles.length-1)+' placed · '+(state.history.length-state.tiles.length+1)+' discarded');}
+function report(){$('status').title='Seed '+state.seed+' · '+state.mix;status('42 / 42 verified · '+D.remaining(state)+' left · '+(state.tiles.length-1)+' placed · '+(state.history.length-state.tiles.length+1)+' discarded');}
 function resize(){
  const b=canvas.getBoundingClientRect();width=Math.max(1,b.width);height=Math.max(1,b.height);dpr=Math.min(2,window.devicePixelRatio||1);
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);requestDraw();
@@ -75,17 +75,17 @@ function fit(){const xs=state.tiles.map(t=>t.x),ys=state.tiles.map(t=>t.y);const
 function zoom(f,x=width/2,y=height/2){const old=camera.scale,next=Math.max(.002,Math.min(3,old*f));camera.x+=(x-width/2)*(1/old-1/next);camera.y+=(y-height/2)*(1/old-1/next);camera.scale=next;requestDraw();}
 function screen(e){const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top};}
 function world(p){return {x:Math.floor((camera.x+(p.x-width/2)/camera.scale)/220),y:Math.floor((camera.y+(p.y-height/2)/camera.scale)/220)};}
-function commit(){if(!ready||!target||!card())return;try{const name=C.get(card().identity).name;state=D.place(state,target.x,target.y,rotation);resetRotation();refresh();message(name+' placed. '+cardMessage());}catch(e){message(e.message);}}
+function commit(){if(!ready||!target||!card())return;try{state=D.place(state,target.x,target.y,rotation);resetRotation();refresh();message('Placed. '+cardMessage());}catch(e){message(e.message);}}
 $('rotate').onclick=()=>{if(!card())return;const rs=C.rotations(card().identity);rotation=rs[(rs.indexOf(rotation)+1)%rs.length];refresh();message(cardMessage());};
-$('discard').onclick=()=>{try{state=D.discard(state);resetRotation();refresh();message('Unplaceable card discarded. '+cardMessage());}catch(e){message(e.message);}};
+$('discard').onclick=()=>{try{state=D.discard(state);resetRotation();refresh();message('Discarded. '+cardMessage());}catch(e){message(e.message);}};
 $('positions').onchange=e=>{const p=legal.find(p=>M.key(p.x,p.y)===e.target.value);choose(p||null);if(p&&!visible(p.x,p.y)){camera.x=(p.x+.5)*220;camera.y=(p.y+.5)*220;requestDraw();}};
 $('place').onclick=commit;$('guides').onchange=requestDraw;
-$('undo').onclick=()=>{state=D.undo(state);resetRotation();refresh();message('Last action undone. '+cardMessage());};
-$('reset').onclick=()=>{const raw=prompt('Start a new deck. Enter a whole-number seed (0–4294967295).',String(state.seed));if(raw===null)return;if(!/^\\d{1,10}$/.test(raw)||Number(raw)>4294967295){message('Invalid seed. City unchanged.');return;}state=D.initial(Number(raw),state.mix);resetRotation();refresh();fit();message('New deck. '+cardMessage());};
-$('save').onclick=()=>{try{localStorage.setItem(storage,D.serialise(state));message('City saved on this device.');}catch(e){message('Save failed: '+e.message);}};
-function apply(raw){const next=D.restore(raw);state=next;resetRotation();refresh();fit();message('Deck restored. '+cardMessage());}
+$('undo').onclick=()=>{const last=state.history.at(-1);state=D.undo(state);resetRotation();if(last?.type==='place')rotation=last.rotation;refresh();message('Undone. '+cardMessage());};
+$('reset').onclick=()=>{const raw=prompt('Start a new deck. Enter a whole-number seed (0–4294967295).',String(state.seed));if(raw===null)return;if(!/^[0-9]{1,10}$/.test(raw)||Number(raw)>4294967295){message('Invalid seed. City unchanged.');return;}state=D.initial(Number(raw),state.mix);resetRotation();refresh();fit();message('New deck. '+cardMessage());};
+$('save').onclick=()=>{try{localStorage.setItem(storage,D.serialise(state,rotation));message('City saved on this device.');}catch(e){message('Save failed: '+e.message);}};
+function apply(raw){const next=D.restore(raw);state=next;resetRotation();const saved=JSON.parse(raw).selectedRotation;if(saved!==undefined)rotation=saved;refresh();fit();message('Deck restored. '+cardMessage());}
 $('load').onclick=()=>{try{const raw=localStorage.getItem(storage);if(!raw)throw Error('No saved city');apply(raw);}catch(e){message('Load failed: '+e.message);}};
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([D.serialise(state)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='yangzhou-v3-deck.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([D.serialise(state,rotation)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='yangzhou-v3-deck.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const file=e.target.files[0];if(file){if(file.size>100000)throw Error('Save too large');apply(await file.text());}}catch(err){message('Import failed: '+err.message);}finally{e.target.value='';}};
 $('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(1/1.35);$('fit').onclick=fit;

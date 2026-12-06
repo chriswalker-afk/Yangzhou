@@ -1,5 +1,6 @@
 'use strict';
 const A=require('node:assert/strict'),C=require('../assets/v3/tile-catalogue.js'),D=require('../assets/v3/deck-model.js'),T=require('../tile-topology.js'),L=require('../assets/v3/all-layer2-review.js'),M=require('../assets/v3/sandbox-model.js');
+A.equal(D.DEFAULT_MIX,'landscape');
 const audit=C.audit();A.equal(audit.identities,19);
 const sigs=new Set(),families=new Set();
 for(const c of C.list){
@@ -25,7 +26,8 @@ for(const mix of Object.keys(D.mixes)){
 let s=D.initial(42);A.throws(()=>D.place(s,999,999,0));A.throws(()=>D.place(s,0,0,0));
 A(D.options(s).length);A.throws(()=>D.discard(s));const first=D.options(s)[0],s1=D.place(s,first.x,first.y,first.rotation);
 A.deepEqual(D.undo(s1),s);A.deepEqual(D.restore(D.serialise(s1)),s1);A.equal(D.remaining(s1),71);
-for(const mutate of [d=>d.deck.reverse(),d=>d.history[0].cardId='wrong',d=>d.history[0].x=999,d=>d.history[0].rotation=8,d=>d.history.push(d.history[0]),d=>d.version=1,d=>d.mode='free']){
+const rr=C.rotations(D.current(s1).identity).at(-1);A.deepEqual(D.restore(D.serialise(s1,rr)),s1);A.equal(JSON.parse(D.serialise(s1,rr)).selectedRotation,rr);A.throws(()=>D.serialise(s1,8));
+for(const mutate of [d=>d.deck.reverse(),d=>d.history[0].cardId='wrong',d=>d.history[0].x=999,d=>d.history[0].rotation=8,d=>d.history.push(d.history[0]),d=>d.version=1,d=>d.mode='free',d=>d.selectedRotation=99]){
  const d=JSON.parse(D.serialise(s1));mutate(d);A.throws(()=>D.restore(JSON.stringify(d)));
 }
 for(const bad of ['{}','null','not json','x'.repeat(100001)])A.throws(()=>D.restore(bad));

@@ -17,6 +17,14 @@ for(const mix of Object.keys(D.mixes)){
   const avg=f=>rows.reduce((n,r)=>n+f(r),0)/rows.length;
   const discards=rows.map(r=>r.discarded);
   byPolicy[policy]={games:rows.length,meanPlaced:avg(r=>r.placed),medianDiscard:quantile(discards,.5),p95Discard:quantile(discards,.95),maxDiscard:Math.max(...discards),meanAvailable:avg(r=>r.available),meanSignatures:avg(r=>r.signatures),meanOpen:{L:avg(r=>r.open.L),S:avg(r=>r.open.S),W:avg(r=>r.open.W)},meanLargest:{S:avg(r=>r.largest.S),W:avg(r=>r.largest.W)},meanComponents:{S:avg(r=>r.components.S),W:avg(r=>r.components.W)}};
+  const m=byPolicy[policy];
+  // Chosen after the pilot: preserve low discard tails and usable route networks.
+  if(mix===D.DEFAULT_MIX){
+   A(m.meanPlaced>=70&&m.p95Discard<=3&&m.maxDiscard<=5,JSON.stringify(m));
+   A(m.meanLargest.S>=3&&m.meanLargest.W>=3);
+   if(policy==='random'||policy==='frontier')A(m.meanSignatures>=16);
+   if(policy==='frontier')A(m.meanLargest.S>=15&&m.meanLargest.W>=15);
+  }
   console.log('PR62 BALANCE '+mix+' '+policy+' '+JSON.stringify(byPolicy[policy]));
  }
 }
