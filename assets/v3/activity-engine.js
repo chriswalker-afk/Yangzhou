@@ -14,13 +14,13 @@ const cmp=(a,b)=>a.localeCompare(b);
 const integer=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
 function graph(tiles){
  requireThat(Array.isArray(tiles)&&tiles.length>0&&tiles.length<=250,'Invalid board');
- const byPos=new Map(),nodes=new Map(),edges=new Map(),routes=new Map();
+ const byPos=new Map(),nodes=new Map(),edges=new Map(),routes=new Map(),placementOrder=new Map();
  for(const tile of tiles){
   requireThat(tile&&Number.isInteger(tile.x)&&Number.isInteger(tile.y)&&Math.abs(tile.x)<=1000&&Math.abs(tile.y)<=1000,'Invalid coordinates');
   const k=coord(tile);requireThat(!byPos.has(k),'Duplicate tile');
   const expected=C.tile({id:tile.cardId,identity:tile.identity,seed:tile.seed},tile.x,tile.y,tile.rotation);
   requireThat(expected.edges.join('')===tile.edges.join(''),'Unverified tile topology');
-  byPos.set(k,tile);
+  placementOrder.set(k,placementOrder.size);byPos.set(k,tile);
   const r=C.routes(tile.identity,tile.rotation);
   routes.set(k,r);
   for(const route of r){
@@ -53,6 +53,15 @@ function graph(tiles){
   components.push(component);for(const member of members)belong.set(member,component.id);
  }
  return {nodes,edges,byPos,routes,components,belong};
+}
+function transitions(beforeTiles,afterTiles){
+ const before=graph(beforeTiles),after=graph(afterTiles);
+ const changes=[];
+ for(const component of after.components){
+  const parents=[...new Set(component.nodes.map(n=>before.belong.get(n)).filter(Boolean))].sort(cmp);
+  changes.push({id:component.id,type:component.type,previous:parents,merged:parents.length>1,extended:component.nodes.some(n=>!before.nodes.has(n))});
+ }
+ return changes.sort((a,b)=>cmp(a.id,b.id));
 }
 function shortest(g,type,from,to){
  requireThat(type==='S'||type==='W','Invalid route kind');
@@ -132,5 +141,5 @@ function evidence(activity,board){
  requireThat(activity.verified===true&&activity.witness&&activity.witness.audited===true&&activity.witness.boardSize===board.tiles.length,'Unverified geometry witness');
  return result;
 }
-return Object.freeze({TYPES,graph,shortest,audit,production,strictFacts,evidence});
+return Object.freeze({TYPES,graph,transitions,shortest,audit,production,strictFacts,evidence});
 });
