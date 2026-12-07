@@ -1,9 +1,9 @@
 /* PR64: auditable graph and scoring-rule mathematics. No fabricated live activities. */
 (function(root,factory){
  const n=typeof module!=='undefined'&&module.exports;
- const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue);
+ const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue,n?require('./tea-access.js'):root.YangzhouV3TeaAccess);
  if(n)module.exports=api;else root.YangzhouV3Activities=api;
-})(typeof window!=='undefined'?window:null,function(T,C){
+})(typeof window!=='undefined'?window:null,function(T,C,Tea){
 'use strict';
 const DIR=T.directions;
 const TYPES=Object.freeze(['morning-tea','tea-stall','canal-excursion','garden-visit','courtyard-gathering','leisurely-stroll','scenic-visit']);
@@ -47,9 +47,10 @@ function graph(tiles){
    if(!visited.has(adjacent)){visited.add(adjacent);queue.push(adjacent);}
   }
   const members=queue.sort(cmp),type=nodes.get(id).type;
-  // Identity anchored to the lexicographically first persistent port-bearing tile.
-  // Component members may grow or merge; replay derives all changes from the board.
-  const component={id:'component:'+members[0],type,nodes:members};
+  // Oldest persistent port-bearing tile determines component ID; growing
+  // toward negative map coordinates never silently renames an owner.
+  const anchor=[...members].sort((a,b)=>placementOrder.get(a.slice(2))-placementOrder.get(b.slice(2))||cmp(a,b))[0];
+  const component={id:'component:'+anchor,type,nodes:members};
   components.push(component);for(const member of members)belong.set(member,component.id);
  }
  return {nodes,edges,byPos,routes,components,belong};
@@ -85,12 +86,47 @@ function audit(){
   }
   possibleTransport.push({identity:entry.id,rotation,ports:C.routes(entry.id,rotation).map(x=>({type:x.type,ports:x.ports}))});
  }
- return {identities:catalogue.identities,orientations:catalogue.orientations,featureAnchors:unverified.length,unverified,possibleTransport,productionClaimable:0};
+ const teahouse=C.tile({id:'tea-access-audit',identity:'tea-street',seed:1},0,0,C.rotations('tea-street')[0]);
+ return {identities:catalogue.identities,orientations:catalogue.orientations,featureAnchors:unverified.length,unverified,possibleTransport,
+ productionClaimable:Tea.pathway(teahouse)?1:0,certifiedAccess:['tea-to-street-v1']};
 }
-// A verified production activity must be computed from the graph and genuinely
-// certified geometry. PR62 metadata cannot prove even one seven-rule activity.
-// Keep the production provider empty until new actual anchors are signed off.
-function production(){return {eligible:[],completed:[],incomplete:[]};}
+// A visible, geometry-audited 12x13 passage from the existing teahouse
+// frontage to the 44-unit street is painted ONLY in the scoring study.
+// No other incomplete route, wall or decorative object is promoted to access.
+function morningTea(board,center){
+ const access=Tea.pathway(center);
+ if(!access)return null;
+ const byPos=new Map(board.tiles.map(t=>[coord(t),t])),ring=[];
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+  if(!dx&&!dy)continue;
+  const t=byPos.get((center.x+dx)+','+(center.y+dy));if(t)ring.push(t);
+ }
+ const amenities=new Set();
+ for(const tile of ring)for(const f of C.recipe(tile.identity,tile.rotation).features)
+  for(const amenity of (f.amenities||[]))amenities.add(amenity);
+ const boardSize=board.tiles.length,id='tea:'+center.cardId;
+ return {
+  id,type:'morning-tea',members:[id],facts:{distinctAmenities:amenities.size,streetAccess:true,fullRing:ring.length===8},
+  witness:{audited:true,boardSize,proof:'tea-to-street-v1',cardId:center.cardId,coords:[center.x,center.y],
+   path:[access.entranceAt,access.roadAt]},
+  verified:true,touchedByPlacement:false,eligible:true,claimed:false
+ };
+}
+function production(session,action){
+ if(!session||!session.base?.deck)return {eligible:[],completed:[],incomplete:[]};
+ const board=session.base.deck,centers=board.tiles.filter(t=>t.identity==='tea-street'),last=session.base.lastPlacement;
+ const list=centers.map(t=>morningTea(board,t)).filter(Boolean);
+ const placed=t=>last&&Math.abs(t.x-last.x)<=1&&Math.abs(t.y-last.y)<=1;
+ for(const a of list){
+  const tile=centers.find(t=>t.cardId===a.witness.cardId);
+  a.touchedByPlacement=!!placed(tile);
+ }
+ return {
+  eligible:list.filter(a=>a.touchedByPlacement),
+  completed:list.filter(a=>a.facts.fullRing),
+  incomplete:board.history.length===board.deck.length?list.filter(a=>!a.facts.fullRing):[]
+ };
+}
 function strictFacts(type,f){
  requireThat(TYPES.includes(type)&&f&&typeof f==='object'&&!Array.isArray(f),'Unsupported activity');
  const number=(name,min=0)=>{requireThat(integer(f[name],min),name+' must be an integer >= '+min);return f[name];};
@@ -139,6 +175,14 @@ function evidence(activity,board){
  const result=strictFacts(activity.type,activity.facts);
  // Source must explicitly certify geometry; production generates no such proofs.
  requireThat(activity.verified===true&&activity.witness&&activity.witness.audited===true&&activity.witness.boardSize===board.tiles.length,'Unverified geometry witness');
+ if(activity.witness.proof==='tea-to-street-v1'){
+  requireThat(activity.type==='morning-tea','Wrong geometry certificate');
+  const actual=board.tiles.find(t=>t.cardId===activity.witness.cardId);
+  const expected=actual?morningTea(board,actual):null;
+  requireThat(expected&&JSON.stringify(expected.facts)===JSON.stringify(activity.facts)&&
+    JSON.stringify(expected.witness)===JSON.stringify(activity.witness)&&
+    JSON.stringify(expected.members)===JSON.stringify(activity.members),'Invalid teahouse geometry witness');
+ }
  return result;
 }
 return Object.freeze({TYPES,graph,transitions,shortest,audit,production,strictFacts,evidence});
