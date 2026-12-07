@@ -60,8 +60,51 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
  const restored=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
  if(restored.base.claims.length!==1||restored.base.claims[0].activityId!==tea.options[0].id)throw Error('Certified tea claim not replayed');
  await snap('real-tea-owned-and-restored');
- if(rows.length!==21)throw Error('Expected 21 original screenshots');
+ // Proof-led follow-up: real courtyard moon gate and garden-view pavilion
+ // gain valid access ONLY when a physically painted path meets the exact
+ // south neighbouring quiet street. Both complete and score on claim.
+ for(const [landmark,type,expected] of [
+  ['courtyard-hall','courtyard-gathering',2],
+  ['pavilion-garden','scenic-visit',8]
+ ]){
+  page.once('dialog',d=>d.accept());await page.click('#reset');
+  const seed=await page.evaluate(({landmark})=>{
+   const D=window.YangzhouV3Deck;
+   for(let s=0;s<10000;s++){
+    const deck=D.order(s);
+    if(deck[0].identity===landmark&&deck[1].identity==='quiet-street')return s;
+   }
+   return -1;
+  },{landmark});
+  if(seed<0)throw Error('No deterministic '+landmark+' opening');
+  await page.fill('#seed',String(seed));await page.click('#start');
+  await page.waitForFunction(()=>!document.querySelector('#draw').disabled);
+  await page.click('#draw');await page.selectOption('#positions','0,1');await page.click('#place');
+  if(!(await page.locator('#claim').isDisabled()))throw Error('Landmark claim without a street');
+  await page.click('#pass');await page.click('#end');await page.click('#draw');
+  const rotation=await page.evaluate(()=>window.YangzhouV3Catalogue.rotations('quiet-street').find(r=>window.YangzhouV3Catalogue.recipe('quiet-street',r).signature==='LSLS'));
+  for(let i=0;i<4;i++){
+   const current=await page.evaluate(()=>window.YangzhouV3ScoringUI.state().base.rotation);
+   if(current===rotation)break;
+   await page.click('#rotate');
+  }
+  await page.selectOption('#positions','0,2');await page.click('#place');await page.click('#fit');await painted();
+  const candidate=await page.evaluate(({type})=>window.YangzhouV3ScoringSession.eligibility(window.YangzhouV3ScoringUI.state()).find(a=>a.type===type),{type});
+  if(!candidate||!candidate.witness.audited||!(await page.locator('#claim').isEnabled()))throw Error('Missing certified '+type);
+  await page.selectOption('#activityChoice',candidate.id);
+  await snap(landmark+'-eligible');
+  await page.click('#claim');
+  const scored=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
+  if(scored.scores.p2!==expected||scored.events.length!==1||scored.events[0].points!==expected||scored.base.players[1].tokens.some(t=>t.activityId))
+   throw Error('Wrong authentic '+type+' scoring and visitor return: '+JSON.stringify(scored.scores));
+  await snap(landmark+'-scored');
+  await page.click('#save');await page.reload();await page.click('#load');await painted();
+  const resumed=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
+  if(resumed.scores.p2!==expected||resumed.events.length!==1)throw Error('Scored '+type+' was not replayed');
+  await snap(landmark+'-restored');
+ }
+ if(rows.length!==27)throw Error('Expected 27 original screenshots');
  fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(rows,null,2));
- console.log('PR64 PASS viewport',width,height,'21 original PNGs including real certified teahouse ownership');
+ console.log('PR64 PASS viewport',width,height,'27 original PNGs including authentic tea, courtyard and scenic access and scoring');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
