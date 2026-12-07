@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yangzhou · ART-A painted tile atlas</title>
+<link rel="stylesheet" href="assets/v3/art-atlas.css">
+</head>
+<body>
+<header class="masthead">
+ <div><span class="eyebrow">YANGZHOU · V3 ARTWORK LAB</span><h1>Living tile atlas <span>ART-A</span></h1><p>Real source paintings, exact topology, transparent component composition. Review only — the published game is unchanged.</p></div>
+ <nav aria-label="Related Yangzhou reviews"><a href="scoring-v3.html">Current scoring game</a><a href="layer2-all-assets-v3.html">5×5 large artwork</a><a href="layer3-fine-details-v3.html">24 fine details</a><a href="layer-lab-v3.html">Material lab</a></nav>
+</header>
+<section class="metrics" aria-label="Artwork audit summary">
+ <div><b id="identityCount">19</b><small>Tile identities</small></div><div><b id="orientationCount">30</b><small>Authored orientations</small></div>
+ <div><b id="assetCount">—</b><small>Tracked asset binaries</small></div><div><b id="certifiedCount">—</b><small>V3-use-certified artworks</small></div><div><b id="statusLabel">Reading manifests</b><small>Asset review status</small></div>
+</section>
+<div id="loadStatus" class="status" role="status" aria-live="polite">Loading exact source manifests and the original V3 painted compositor…</div>
+<main class="layout" id="atlasMain" aria-label="Atlas viewer">
+ <aside class="filters paper">
+  <h2>Browse the tile library</h2>
+  <label for="search">Find an identity or composition</label><input id="search" placeholder="e.g. tea, garden, canal" type="search" autocomplete="off">
+  <label for="family">Category</label><select id="family"><option value="all">All families</option><option value="garden">Gardens</option><option value="commercial">Commerce</option><option value="residential">Residences</option><option value="street">Streets</option><option value="waterside">Waterside</option><option value="bridge">Bridges</option></select>
+  <div class="quick-note"><strong>What am I looking at?</strong><p>These are the game's current <em>actual</em> compositions. Many are still sparse or depend on candidate paintings. They are not 30 completed production tiles.</p></div>
+  <div class="key"><span class="swatch certified"></span> Certified for specific V3 use <span class="swatch candidate"></span> Candidate or awaiting approval <span class="swatch missing"></span> Missing composition work</div>
+  <p class="small">Selecting an entry preserves its semantic identity. The neighbour comparison uses genuinely legal N/E/S/W matches, not a pasted landscape.</p>
+  <button id="showInventory" class="secondary" type="button">View asset hash ledger</button>
+ </aside>
+ <section class="gallery paper" aria-label="All authored tile orientations"><div class="section-heading"><div><h2>Authored compositions</h2><p id="galleryCount">Preparing all 30 real tile previews…</p></div></div>
+  <div id="cards" class="cards" role="list"></div>
+ </section>
+ <section class="inspector paper" aria-label="Selected tile visual inspection">
+  <div class="section-heading"><div><span id="pickedFamily" class="eyebrow">SELECTED TILE</span><h2 id="pickedTitle">Loading artwork…</h2><p id="pickedMeta">Semantic identity, topological orientation, and local scene recipe</p></div><span class="review-tag">NOT ART-APPROVED</span></div>
+  <div class="tabs" role="group" aria-label="Art inspection scale"><button id="zoom1" type="button" aria-pressed="true">1× overview</button><button id="zoom3" type="button" aria-pressed="false">3× brush detail</button><button id="resetView" type="button">Centre tile</button></div>
+  <div class="artframe"><canvas id="hero" width="900" height="900" aria-label="Original V3 painted tile; at 3x drag to inspect details" tabindex="0"></canvas><div class="canvas-label">LIVE V3 COMPOSITION · NO TILE BITMAP SUBSTITUTION</div></div>
+  <fieldset class="layers"><legend>Show layers</legend>
+   <label><input id="showLarge" type="checkbox" checked> Large art &amp; walls</label>
+   <label><input id="showFine" type="checkbox" checked> Fine details</label>
+   <label><input id="showEdges" type="checkbox" checked> Painted edges</label>
+   <label><input id="showAccess" type="checkbox" checked> Real access geometry</label>
+   <label><input id="showTopology" type="checkbox"> Topology guides</label>
+  </fieldset>
+  <div class="section-heading"><div><h3>Four legal neighbours</h3><p>One centre card with N/E/S/W matching N/E/S/W ports; road and canal joins are never guessed.</p></div></div>
+  <div class="artframe joined"><canvas id="neighbours" width="900" height="900" aria-label="Five connected original-painted Yangzhou tile scenes" tabindex="0"></canvas><div class="canvas-label">REAL TEXTURE PHASE · LEGAL CONNECTED CROSS</div></div>
+  <div id="connections" class="connections"></div>
+  <div class="facts"><h3>Composition and gaps</h3><div id="paintingAssets"></div><ul id="gaps"></ul></div>
+ </section>
+</main>
+<section class="audit paper" id="audit" aria-labelledby="auditTitle"><div class="section-heading"><div><span class="eyebrow">GITHUB SOURCE AUDIT</span><h2 id="auditTitle">Original painting and material ledger</h2><p>SHA-256 and byte sizes come from the actual committed manifests. V3-use certification is <em>not</em> final production approval.</p></div></div>
+  <div class="audit-controls"><label for="assetFilter">Find source or checksum</label><input id="assetFilter" placeholder="Asset ID, path or SHA-256…" type="search"><label for="assetStatus">Status</label><select id="assetStatus"><option value="all">All tracked binaries</option><option value="v3-certified-use">V3-use certified</option><option value="candidate">Candidates</option><option value="archived">Retired / archived</option></select><span id="assetFilteredCount" aria-live="polite"></span></div>
+  <div class="table-scroll"><table id="inventoryTable"><thead><tr><th scope="col">Artwork / role</th><th scope="col">Original file and pixels</th><th scope="col">SHA-256 / size</th><th scope="col">Review status</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+  <p class="small">Manifest-driven ledger. Automated audit also scans all V3 PNG, WebP and SVG files, verifies exact hashes, and reports archived/unmanifested binaries separately. Original masters that were never committed are explicitly distinguished from the verified rendered derivatives.</p>
+</section>
+<section class="comparison paper" aria-labelledby="comparisonTitle"><span class="eyebrow">WHY THIS IS A PROTOTYPE</span><h2 id="comparisonTitle">Current gameplay vs. the original artwork reviews</h2>
+<div class="comparison-grid">
+ <article><h3>Scored game · 19 tile identities</h3><p>The renderer uses actual painted textures and V3 component assets, but inherits fixed sparse recipes from the 5×5 review. Many full-sized city tiles have one decorative object or none.</p><a href="scoring-v3.html">Inspect the current scoring page</a></article>
+ <article><h3>Layer 2 · 18 large sprites</h3><p>The connected 5×5 review deliberately places all original architecture and large natural assets as a proof of artwork availability. This is a component gallery, not finished art-directed 72-card gameplay.</p><a href="layer2-all-assets-v3.html">Inspect the painted 5×5 asset scene</a></article>
+ <article><h3>Layer 3 · 24 small details</h3><p>Many individual props exist, but a small fixed or automatically selected subset is placed on each current tile. Density, context, reuse and close-zoom design still need approval.</p><a href="layer3-fine-details-v3.html">Inspect the 24 fine-detail assets</a></article>
+</div><p><strong>ART-B recommendation:</strong> choose one connected garden/courtyard–street–canal scene, art-direct it from the existing sprite library, then approve the composition before expanding to all 30 orientations.</p></section>
+<footer>Yangzhou V3 ART-A · atlas and provenance only · protected artwork, scoring logic, saves, the 72-card deck and published gameplay are unchanged.</footer>
+<script src="tile-topology.js"></script><script src="assets/v3/base-geometry.js"></script><script src="assets/v3/material-runtime.js"></script><script src="assets/v3/edge-system.js"></script><script src="assets/v3/canal-bank-art.js"></script><script src="assets/v3/path-verge-art.js"></script><script src="assets/v3/layer2-placements.js"></script><script src="assets/v3/wall-geometry.js"></script><script src="assets/v3/wall-profile.js"></script><script src="assets/v3/wall-roof-texture.js"></script><script src="assets/v3/wall-face-materials.js"></script><script src="assets/v3/courtyard-paving.js"></script><script src="assets/v3/courtyard-walkway.js"></script><script src="assets/v3/moon-gate-frame.js"></script><script src="assets/v3/seven-candidates.js"></script><script src="assets/v3/all-layer2-review.js"></script><script src="assets/v3/layer3-fine-details.js"></script><script src="assets/v3/sandbox-model.js"></script><script src="assets/v3/sandbox-renderer.js"></script><script src="assets/v3/tile-catalogue.js"></script><script src="assets/v3/tea-access.js"></script><script src="assets/v3/landmark-access.js"></script><script src="assets/v3/final-access.js"></script><script src="assets/v3/art-atlas-model.js"></script><script src="assets/v3/art-atlas-ui.js"></script>
+</body></html>
