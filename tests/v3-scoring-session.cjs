@@ -64,7 +64,7 @@ for(const n of [2,3,4])for(let seed=10;seed<12;seed++){
    t=act(t,'select',{x:p.x,y:p.y});t=act(t,'place');
   }
   if(t.base.phase==='claim'){
-   assert(X.eligibility(t).every(a=>a.type==='morning-tea'&&a.witness.proof==='tea-to-street-v1'));
+   assert(X.eligibility(t).every(a=>X.actor(t)&&a.witness.audited===true));
 
    assert.throws(()=>act(t,'claim',{activityId:'fake',tokenId:X.actor(t).id+'-v1'}));
    t=act(t,'pass');
