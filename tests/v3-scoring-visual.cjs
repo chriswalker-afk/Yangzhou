@@ -97,6 +97,8 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
   const scored=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
   if(scored.scores.p2!==expected||scored.events.length!==1||scored.events[0].points!==expected||scored.base.players[1].tokens.some(t=>t.activityId))
    throw Error('Wrong authentic '+type+' scoring and visitor return: '+JSON.stringify(scored.scores));
+  const overlay=await page.locator('#scoreOverlay').textContent();
+  if(!overlay.includes('Player 2 '+expected))throw Error('Scored reward hidden from board overlay: '+overlay);
   await snap(landmark+'-scored');
   await page.click('#save');await page.reload();await page.click('#load');await painted();
   const resumed=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
