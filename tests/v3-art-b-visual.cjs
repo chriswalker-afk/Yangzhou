@@ -24,8 +24,9 @@ async function run(){
   return h;
  });
  async function choose(identity,signature){
-  const opt=await page.locator('#tileChoice option').allTextContents();
-  const index=opt.findIndex(s=>s.toLowerCase().includes(identity.toLowerCase())&&s.endsWith(signature));
+  const index=await page.evaluate(({identity,signature})=>
+   window.YangzhouV3ArtBUI.fixture().grid.findIndex(t=>
+    t.identity===identity&&t.edges.join('')===signature),{identity,signature});
   if(index<0)throw Error('Missing original ART-B '+identity+' '+signature);
   await page.selectOption('#tileChoice',String(index));
   const result=await page.evaluate(()=>window.YangzhouV3ArtBUI.selected());
