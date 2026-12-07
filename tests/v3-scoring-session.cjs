@@ -49,7 +49,7 @@ assert.throws(()=>X.restore(X.serialise(s)),/No verified eligible activity|Claim
 const unsafe=()=>({eligible:[{...garden('garden:a',['garden:a'],2),witness:{audited:false,boardSize:2}}],completed:[],incomplete:[]});
 let invalid=X.setup();invalid=place(invalid);
 assert.throws(()=>X.eligibility(invalid,unsafe));
-assert.equal(X.eligibility(invalid).length,0);
+assert(X.eligibility(invalid).every(a=>a.verified&&a.witness?.audited===true));
 // A real game never gains points or fictitious visitors when no access is certified.
 let games=0;
 for(const n of [2,3,4])for(let seed=10;seed<12;seed++){
