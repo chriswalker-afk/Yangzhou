@@ -1,5 +1,30 @@
 # PR64 implementation and acceptance checkpoint — 2026-12-07
 
+## Seven-activity implementation and final premerge evidence — 2026-12-07
+
+**Status:** all seven activities now have explicit original-art-compatible geometry and board-derived eligibility. Main and accepted PR61–PR63 remain untouched; GitHub PR #65 is still draft pending final exact-head acceptance and independent deployed verification.
+
+### Newly completed three activities
+- **Tea stall:** `assets/v3/final-access.js` physically paints a separate small tea-and-pastry stall (counter, awning, drinking vessels and food) against the original exact 72×43 shopfront at (110,52), with a real lip touching the existing V3 28-wide road at y96. No pre-existing shop is merely relabelled as food. Exact authored orientation, art bounds and fine-detail collision checks are required. Four genuine cardinal neighbours complete the stall; a food bonus requires another actually authored tea-and-pastry stall, not a decorative shop.
+- **Enclosed garden:** the original 48×58 willow-tree painting is retained inside an explicitly painted, four-sided 140×140 low-stone fence; a real 28-world-unit gate opens at y180. A separate 12-wide textured pedestrian path reaches the *exact* neighbouring quiet-street road, continuing visibly across the landscape boundary. That physical fence makes exactly **one enclosed maximal garden cell**, not a fictitious L–L-connected multi-tile garden; the pavilion/pond bonus stays zero unless genuinely represented.
+- **Canal excursion:** original north and south landing artworks are unchanged; each receives a painted boarding deck anchored in audited positions. The north visitor pier spans y75–94; the distinct south landing gangway spans y146–161, both meeting the actual 88-wide water core y66–154. The pure graph must prove a water-only shortest route through at least 3 distinct tiles between different card IDs. A bridge bonus is awarded only when the traversed route actually contains a compatible scenic bridge.
+- These new artworks are original vector-level additions and use existing checksum-verified artwork where practical; **no old WebP/PNG/SVG/binary assets were edited**. The 19 tile identities, 30 orientations, 72-card mixes, 1,200 seed simulations, V2 and original PR61/62/63 saves/game modes are preserved.
+
+### Verification
+- `assets/v3/activity-engine.js` independently recomputes geometry witnesses and rejects forged route, ramp, fence, food and access facts.
+- `assets/v3/scoring-session.js` resolves points once, handles cooperative owner tokens, returns visitors, allows an unclaimed completed feature to be claimed during the same placement turn, preserves legitimate half-score incompletes and validates every imported command by replay.
+- `tests/v3-final-access.cjs` covers real original scene, 4-neighbour stall and two genuine food stalls, complete physical garden, separate piers and 3-water-tile route; negative missing-access, wrong terrain, broken route, tampered witnesses.
+- Reproducible untouched deck opening seeds: **6 stall**, **632 garden**, **832 canal**. New browser journeys verify actual claim, owner, scoring, visitor return, and save/reload without test activity providers.
+- Full PR64 exact-head implementation CI at `ce5de5ee0b1b565b1893961059c9a0d29e0afb3b`: focused `47729230683` **SUCCESS (6/6)**, inherited V2 full browser `47729236462` **SUCCESS**, inherited logic smoke `47729236372` **SUCCESS**.
+- **330 actual original PNGs**, 66 at each of 1440×900, 1024×768, 768×1024, 844×390, and 390×844, were independently downloaded from those exact-head GitHub Actions ZIPs, rehashed against every manifest/byte count and confirmed for exact dimensions; original contact sheets and individual key activity images were inspected. Prior 280 accepted screenshots remain in the set.
+- Main-to-branch compare has **zero existing original-art or inherited-engine modifications**: only additive PR64 source/tests/CI/notes and README changes.
+
+**Premerge acceptance:** all seven rules have genuine playable geometry and all implementation checks above passed. Any documentation-only follow-up commit still needs exact-head CI; merge with the expected locked head only after all required gates succeed. After merge, independently verify public HTTPS 200 and exact deployed SHA-256 bytes, then plan PR65 *without implementing it*.
+
+---
+
+
+
 ## Continuation: actual source geometry, four certified activity types (2026-12-07)
 
 This section supersedes the original zero-eligibility audit below. At PR64 continuation the **original** 19-identity catalogue and 30 orientation recipes were retained unchanged. Four activity types can now have authentic game-board witnesses because scoring mode explicitly draws and audits their required access paths; the remaining three continue to return **no** live candidates.
