@@ -128,4 +128,4 @@ const witness={id:'garden:a',type:'garden-visit',members:['garden:a'],facts,veri
 assert.equal(A.evidence(witness,s).points,1);
 assert.throws(()=>A.evidence({...witness,witness:{audited:false,boardSize:s.tiles.length}},s));
 assert.throws(()=>A.evidence({...witness,witness:{audited:true,boardSize:1}},s));
-console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 4 certified painted-access activities');
+console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 7 certified painted-access activities');
