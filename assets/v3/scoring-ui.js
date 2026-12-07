@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),S=window.YangzhouV3ScoringSession,D=window.YangzhouV3Deck,C=window.YangzhouV3Catalogue,R=window.YangzhouV3SandboxRenderer;
 const canvas=$('board'),ctx=canvas.getContext('2d'),preview=$('preview'),pc=preview.getContext('2d');
-let s=null,ready=false,renderer,mini,drag=null,scheduled=false;
+let s=null,ready=false,renderer,mini,walkwayTexture=null,drag=null,scheduled=false;
 let w=1,h=1,dpr=1,camera={x:110,y:110,scale:1};
 const marks=['●','◆','▲','■'],Tea=window.YangzhouV3TeaAccess,Landmark=window.YangzhouV3LandmarkAccess;
 function info(t,error=false){$('hint').textContent=t;$('hint').dataset.error=String(error);}
@@ -13,7 +13,7 @@ function visible(x,y){return Math.abs((x+.5)*220-camera.x)<w/(2*camera.scale)+11
 function paint(t){
  const sx=x=>Math.round(dpr*(w/2+(x-camera.x)*camera.scale)),sy=y=>Math.round(dpr*(h/2+(y-camera.y)*camera.scale));
  const x0=sx(t.x*220),y0=sy(t.y*220),x1=sx((t.x+1)*220),y1=sy((t.y+1)*220);
- ctx.save();ctx.setTransform((x1-x0)/220,0,0,(y1-y0)/220,x0-t.x*(x1-x0),y0-t.y*(y1-y0));renderer.draw(t);Tea.draw(ctx,t);Landmark.paint(ctx,s.base.deck.tiles,t);ctx.restore();
+ ctx.save();ctx.setTransform((x1-x0)/220,0,0,(y1-y0)/220,x0-t.x*(x1-x0),y0-t.y*(y1-y0));renderer.draw(t);Tea.draw(ctx,t,walkwayTexture);Landmark.paint(ctx,s.base.deck.tiles,t,walkwayTexture);ctx.restore();
 }
 function draw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,preview.width,preview.height);
  if(!s||!ready)return;
@@ -25,7 +25,7 @@ function draw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{sc
  for(const p of options)if(visible(p.x,p.y)){ctx.fillRect(p.x*220,p.y*220,220,220);ctx.strokeRect(p.x*220+1,p.y*220+1,218,218);}ctx.restore();
  const card=S.card(s);
  if(s.base.selection){ctx.save();ctx.globalAlpha=.66;paint(C.tile(card,s.base.selection.x,s.base.selection.y,s.base.rotation));ctx.restore();}
- const p=s.base.selection||{x:0,y:0};pc.setTransform(1.2,0,0,1.2,-p.x*220*1.2,-p.y*220*1.2);const previewTile=C.tile(card,p.x,p.y,s.base.rotation);mini.draw(previewTile);Tea.draw(pc,previewTile);
+ const p=s.base.selection||{x:0,y:0};pc.setTransform(1.2,0,0,1.2,-p.x*220*1.2,-p.y*220*1.2);const previewTile=C.tile(card,p.x,p.y,s.base.rotation);mini.draw(previewTile);Tea.draw(pc,previewTile,walkwayTexture);
  }
  });}
 function refresh(){if(!s)return;const actor=S.actor(s),card=S.card(s),placing=s.base.phase==='place',opts=placing?D.positions(s.base.deck,s.base.rotation):[];
@@ -76,6 +76,6 @@ canvas.addEventListener('pointercancel',()=>drag=null);
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002));},{passive:false});
 canvas.addEventListener('keydown',e=>{const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(v){e.preventDefault();camera.x+=v[0]*60/camera.scale;camera.y+=v[1]*60/camera.scale;draw();}else if(e.key.toLowerCase()==='r'&&!$('rotate').disabled)$('rotate').click();else if(e.key==='+')zoom(1.35);else if(e.key==='-')zoom(1/1.35);});
 new ResizeObserver(resize).observe(canvas);resize();
-R.load().then(art=>{renderer=R.compositor(ctx,art,C.compose);mini=R.compositor(pc,art,C.compose);ready=true;refresh();draw();}).catch(e=>info('Original artwork load failed: '+e.message,true));
+R.load().then(art=>{walkwayTexture=art.walkwayImage;renderer=R.compositor(ctx,art,C.compose);mini=R.compositor(pc,art,C.compose);ready=true;refresh();draw();}).catch(e=>info('Original artwork load failed: '+e.message,true));
 window.YangzhouV3ScoringUI={state:()=>s?S.restore(raw()):null,camera:()=>({...camera}),ready:()=>ready};
 })();
