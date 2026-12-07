@@ -88,7 +88,7 @@ function audit(){
  }
  const teahouse=C.tile({id:'tea-access-audit',identity:'tea-street',seed:1},0,0,C.rotations('tea-street')[0]);
  return {identities:catalogue.identities,orientations:catalogue.orientations,featureAnchors:unverified.length,unverified,possibleTransport,
- productionClaimable:Tea.pathway(teahouse)?1:0,certifiedAccess:['tea-to-street-v1']};
+ productionClaimable:Tea.pathway(teahouse)?2:0,certifiedAccess:['tea-to-street-v1','teahouse-stroll-v1']};
 }
 // A visible, geometry-audited 12x13 passage from the existing teahouse
 // frontage to the 44-unit street is painted ONLY in the scoring study.
@@ -112,19 +112,37 @@ function morningTea(board,center){
   verified:true,touchedByPlacement:false,eligible:true,claimed:false
  };
 }
+function teahouseStroll(board,a,b,g){
+ if(!Tea.pathway(a)||!Tea.pathway(b)||a.cardId===b.cardId)return null;
+ const [first,last]=[a,b].sort((x,y)=>cmp(x.cardId,y.cardId));
+ const walk=shortest(g,'S',coord(first),coord(last));
+ if(!walk||walk.length<3||new Set(walk).size!==walk.length)return null;
+ const scenic=walk.some(p=>g.byPos.get(p)?.identity==='stone-bridge');
+ const id='stroll:'+first.cardId+':'+last.cardId;
+ return {
+  id,type:'leisurely-stroll',members:[id],
+  facts:{distinctPathTiles:walk.length,scenicBridge:scenic,distinctDestinations:true,continuousStreetRoute:true},
+  witness:{audited:true,boardSize:board.tiles.length,proof:'teahouse-stroll-v1',endpointIds:[first.cardId,last.cardId],route:walk},
+  verified:true,touchedByPlacement:false,eligible:true,claimed:false
+ };
+}
 function production(session,action){
  if(!session||!session.base?.deck)return {eligible:[],completed:[],incomplete:[]};
  const board=session.base.deck,centers=board.tiles.filter(t=>t.identity==='tea-street'),last=session.base.lastPlacement;
- const list=centers.map(t=>morningTea(board,t)).filter(Boolean);
+ const list=centers.map(t=>morningTea(board,t)).filter(Boolean),network=graph(board.tiles);\n for(let i=0;i<centers.length;i++)for(let j=i+1;j<centers.length;j++){\n  const stroll=teahouseStroll(board,centers[i],centers[j],network);if(stroll)list.push(stroll);\n }
  const placed=t=>last&&Math.abs(t.x-last.x)<=1&&Math.abs(t.y-last.y)<=1;
  for(const a of list){
-  const tile=centers.find(t=>t.cardId===a.witness.cardId);
-  a.touchedByPlacement=!!placed(tile);
+  if(a.type==='morning-tea'){
+   const tile=centers.find(t=>t.cardId===a.witness.cardId);
+   a.touchedByPlacement=!!placed(tile);
+  }else{
+   a.touchedByPlacement=!!last&&a.witness.route.includes(last.x+','+last.y);
+  }
  }
  return {
   eligible:list.filter(a=>a.touchedByPlacement),
-  completed:list.filter(a=>a.facts.fullRing),
-  incomplete:board.history.length===board.deck.length?list.filter(a=>!a.facts.fullRing&&session.base.claims.some(c=>c.activityId===a.id)):[]
+  completed:list.filter(a=>a.type==='leisurely-stroll'||a.facts.fullRing),
+  incomplete:board.history.length===board.deck.length?list.filter(a=>a.type==='morning-tea'&&!a.facts.fullRing&&session.base.claims.some(c=>c.activityId===a.id)):[]
  };
 }
 function strictFacts(type,f){
@@ -175,6 +193,14 @@ function evidence(activity,board){
  const result=strictFacts(activity.type,activity.facts);
  // Source must explicitly certify geometry; production generates no such proofs.
  requireThat(activity.verified===true&&activity.witness&&activity.witness.audited===true&&activity.witness.boardSize===board.tiles.length,'Unverified geometry witness');
+ if(activity.witness.proof==='teahouse-stroll-v1'){
+  requireThat(activity.type==='leisurely-stroll'&&Array.isArray(activity.witness.endpointIds)&&activity.witness.endpointIds.length===2,'Invalid walking endpoint proof');
+  const [a,b]=activity.witness.endpointIds.map(id=>board.tiles.find(t=>t.cardId===id));
+  const expected=a&&b?teahouseStroll(board,a,b,graph(board.tiles)):null;
+  requireThat(expected&&JSON.stringify(expected.facts)===JSON.stringify(activity.facts)&&
+    JSON.stringify(expected.witness)===JSON.stringify(activity.witness)&&
+    JSON.stringify(expected.members)===JSON.stringify(activity.members),'Invalid walking route witness');
+ }
  if(activity.witness.proof==='tea-to-street-v1'){
   requireThat(activity.type==='morning-tea','Wrong geometry certificate');
   const actual=board.tiles.find(t=>t.cardId===activity.witness.cardId);
