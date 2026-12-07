@@ -1,7 +1,7 @@
 /* PR64: explicit authored physical connector for the existing teahouse painting.
  * Derived from the accepted 84x46 sprite at (110,52), straight LSLS street and
- * 44-unit street core centred on y=110. Never infer access from proximity alone.
- * The 12x13 access path is rendered in the scoring mode, with no changed assets.
+ * 28-unit V3 street core centred on y=110. Never infer access from proximity alone.
+ * The 12x21 access path is rendered in the scoring mode, with no changed assets.
  */
 (function(root,factory){
 const n=typeof module!=='undefined'&&module.exports;
@@ -19,12 +19,12 @@ function pathway(tile){
  const road=r.find(a=>a.type==='S'&&a.kind==='line'&&a.width===44);
  if(r.length!==1||!road||road.start[1]!==110||road.end[1]!==110)return null;
  const entrance=art[0].y+spec.height/2,roadEdge=road.start[1]-road.width/2;
- if(entrance!==75||roadEdge!==88||entrance>=roadEdge)return null;
+ if(entrance!==75||roadEdge!==96||entrance>=roadEdge)return null;
  // Author one actual 12-unit walkable threshold, no wall, no water, no other
  // large sprite in its 12x13 footprint. It physically meets both surfaces.
  const corridor={x:art[0].x-WIDTH/2,y:entrance,width:WIDTH,height:roadEdge-entrance};
  if(p.art.some(a=>a!==art[0]&&Math.abs(a.x-art[0].x)<WIDTH))return null;
- return Object.freeze({id:'tea-to-street-v1',tileId:tile.cardId,x:corridor.x,y:corridor.y,width:corridor.width,height:corridor.height,roadAt:[110,88],entranceAt:[110,75],rule:'morning-tea'});
+ return Object.freeze({id:'tea-to-street-v1',tileId:tile.cardId,x:corridor.x,y:corridor.y,width:corridor.width,height:corridor.height,roadAt:[110,96],entranceAt:[110,75],rule:'morning-tea'});
 }
 function draw(ctx,tile,stone){
  const p=pathway(tile);if(!p)return false;
