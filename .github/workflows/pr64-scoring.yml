@@ -21,6 +21,7 @@ jobs:
           node --check assets/v3/scoring-ui.js
           node --check tests/v3-scoring-visual.cjs
           node tests/v3-activities.cjs
+          node tests/v3-final-access.cjs
           node tests/v3-scoring-session.cjs
       - name: Preserve original session, deck and mathematical corpus
         run: |
