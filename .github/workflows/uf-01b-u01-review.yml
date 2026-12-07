@@ -26,7 +26,7 @@ jobs:
           for row in rows:
               status,name=row.split('\t',1)
               assert status=='A' and name in allowed,row
-          assert set(row.split('\t',1)[1] for row in rows) >= {"uf-01b-v3.html","assets/v3/uf01b-model.js","assets/v3/uf01b-ui.js","assets/v3/urban-fabric/u01-provenance.json","tests/v3-uf01b.cjs","tests/v3-uf01b-visual.cjs","docs/UF-01B-U01-REVIEW.md",".github/workflows/uf-01b-u01-review.yml"}
+          assert set(row.split('\t',1)[1] for row in rows)==allowed
           PY
       - name: UF-00 and inherited ART-B source-integrity and actual legal-placement tests
         run: |
@@ -136,3 +136,55 @@ jobs:
           name: uf-01b-original-painted-review-${{ matrix.viewport }}
           path: artifacts/v3/
           retention-days: 30
+
+  verify-evidence:
+    needs: visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1024x768','768x1024','844x390','390x844']
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: uf-01b-original-painted-review-${{ matrix.viewport }}
+          path: evidence
+      - name: Independently verify uploaded original PNG bytes and manifest
+        env:
+          VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, struct
+          root=pathlib.Path('evidence')
+          viewport=os.environ['VIEWPORT']
+          expected=tuple(map(int,viewport.split('x')))
+          count=0
+          fresh=[]
+          for stage,n in [('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19),('art-b',27),('uf-00',14),('uf-01b',6)]:
+              manifests=list((root/stage).rglob('manifest.json'))
+              assert len(manifests)==1,(stage,manifests)
+              rows=json.loads(manifests[0].read_text())
+              assert len(rows)==n,(stage,len(rows))
+              seen=set()
+              for row in rows:
+                  rel=pathlib.Path(row['path']).relative_to('artifacts/v3')
+                  assert rel.parts[0]==stage and rel not in seen,rel
+                  seen.add(rel)
+                  raw=(root/rel).read_bytes()
+                  assert raw[:8]==b'\x89PNG\r\n\x1a\n',rel
+                  assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'],rel
+                  assert struct.unpack('>II',raw[16:24])==expected,rel
+                  count+=1
+                  if stage=='uf-01b': fresh.append((rel.name,raw,row['sha256']))
+          assert count==132 and len(fresh)==6
+          print('UF01B_INDEPENDENT_ARTIFACT_PASS',viewport,count,flush=True)
+          # Original untouched PNGs in bounded log lines, for visual inspection
+          # without resizing, contact-sheet substitution, or lossy compression.
+          for name,raw,sha in fresh:
+              b64=base64.b64encode(raw).decode('ascii')
+              print('UF01B_PNG_BEGIN',name,len(raw),sha,flush=True)
+              for i in range(0,len(b64),4096):
+                  print('UF01B_PNG64',name,b64[i:i+4096])
+              print('UF01B_PNG_END',name,flush=True)
+          PY
