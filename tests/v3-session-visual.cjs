@@ -14,6 +14,8 @@ const folder=path.join('artifacts/v3/pr63',width+'x'+height);fs.mkdirSync(folder
   if(await page.locator('#positions option').count()<2)throw Error('No valid initial position');
   await page.selectOption('#positions',{index:1});await page.click('#place');await image('claim-'+n);
   if(!await page.locator('#claimInfo').isVisible())throw Error('No honest activity empty state');
+  const samples=await page.evaluate(()=>{const ui=window.YangzhouV3SessionUI,st=ui.state(),cam=ui.camera(),cn=document.getElementById('board'),b=cn.getBoundingClientRect(),dpr=cn.width/b.width,ctx=cn.getContext('2d');return st.deck.tiles.map(t=>{const x=Math.round(dpr*(b.width/2+((t.x+.5)*220-cam.x)*cam.scale)),y=Math.round(dpr*(b.height/2+((t.y+.5)*220-cam.y)*cam.scale));return{x,y,alpha:x>=0&&y>=0&&x<cn.width&&y<cn.height?ctx.getImageData(x,y,1,1).data[3]:-1};});});
+  if(samples.length!==2||samples.some(p=>p.alpha<230))throw Error('Placed tile artwork not painted at its physical adjacent world location: '+JSON.stringify(samples));
   await page.click('#pass');await page.click('#end');await image('handoff-'+n);
   await page.click('#save');await page.reload();await page.click('#load');await image('resume-'+n);
   page.once('dialog',d=>d.accept());await page.click('#reset');
