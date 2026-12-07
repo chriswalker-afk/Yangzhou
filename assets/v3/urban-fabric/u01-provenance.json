@@ -1,0 +1,53 @@
+{
+  "id": "U01",
+  "name": "Compact north-facing Jiangnan residence",
+  "generation_id": "c18afa7c-b8b6-4260-9fc8-8676824b7358",
+  "approved": "2026-12-07, user: That looks fine.",
+  "base": "649b87790f26d0ad7663c0b1fd98bd787991a2e3",
+  "facing": "N",
+  "artApproval": "standalone sprite approved; contextual review pending; no gameplay eligibility",
+  "footprint": {
+    "width": 46,
+    "height": 34,
+    "center": [
+      49,
+      185
+    ],
+    "plot": "SW"
+  },
+  "master": {
+    "path": "assets/v3/urban-fabric/sources/u01-north-residence-original.png",
+    "bytes": 2442385,
+    "sha256": "1a83c33dc76d25284ea9060b74545a7aadc1f6781edcc4a61ac23b290762f24b",
+    "pixels": [
+      1457,
+      1079
+    ],
+    "mode": "RGBA"
+  },
+  "runtime": {
+    "path": "assets/v3/urban-fabric/u01-north-residence.webp",
+    "bytes": 438634,
+    "sha256": "fe4006bf93b62b88458e65d10599df69f543439dbda9afdf0540024b8bf0ec81",
+    "pixels": [
+      768,
+      461
+    ],
+    "mode": "RGBA"
+  },
+  "derivation": {
+    "source_alpha_min": 16,
+    "connected_component": "largest 8-connected component",
+    "near_opaque_alpha_min": 240,
+    "crop": [
+      54,
+      130,
+      1407,
+      942
+    ],
+    "resize": "LANCZOS, aspect preserved, 768px width",
+    "runtime_alpha_min": 8,
+    "format": "lossless WebP; exact=True; no rotation or recolor",
+    "solid_footprint": "46x34 conservative envelope, natural aspect fit and center, no stretch"
+  }
+}
