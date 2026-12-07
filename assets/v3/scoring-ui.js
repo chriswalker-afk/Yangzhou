@@ -51,7 +51,7 @@ function refresh(){if(!s)return;const actor=S.actor(s),card=S.card(s),placing=s.
  $('commands').textContent=s.base.commands.length+' validated commands · '+s.base.claims.length+' visitors committed · certified scores only';
  draw();
 }
-function command(type,extra={}){if(!s)return;try{s=S.advance(s,{type,playerId:S.actor(s).id,...extra});try{localStorage.setItem(S.KEY,S.serialise(s));}catch(_){}refresh();info(s.base.finished?'Deck exhausted. Only certified activities can earn points; see verified score ledger.':'Action recorded.');}catch(e){info(e.message,true);}}
+function command(type,extra={}){if(!s)return;try{s=S.advance(s,{type,playerId:S.actor(s).id,...extra});try{localStorage.setItem(S.KEY,S.serialise(s));}catch(_){}refresh();if(type==='place'&&s.base.deck.tiles.length<=3)fit();info(s.base.finished?'Deck exhausted. Only certified activities can earn points; see verified score ledger.':'Action recorded.');}catch(e){info(e.message,true);}}
 $('playerCount').onchange=()=>{const n=Number($('playerCount').value);for(let i=2;i<4;i++)$('name'+i).parentElement.hidden=i>=n;};
 $('start').onclick=()=>{try{const n=Number($('playerCount').value),names=Array.from({length:n},(_,i)=>$('name'+i).value.trim()),raw=$('seed').value;if(!/^\d{1,10}$/.test(raw))throw Error('Invalid seed');s=S.setup({names,seed:Number(raw)});try{localStorage.setItem(S.KEY,S.serialise(s));}catch(_){}$('setup').hidden=true;$('game').hidden=false;refresh();fit();info('Draw the first tile.');}catch(e){info(e.message,true);}};
 $('draw').onclick=()=>command('draw');
