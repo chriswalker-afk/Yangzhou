@@ -16,12 +16,12 @@ function pathway(tile){
  const spec=Seven.ASSETS['tea-house-01'];
  if(art.length!==1||art[0].x!==110||art[0].y!==52||spec.width!==84||spec.height!==46||spec.mode!=='road-north')return null;
  const r=G.compile(tile.edges).paths;
- const road=r.find(a=>a.type==='S'&&a.kind==='line'&&a.width===44);
+ const road=r.find(a=>a.type==='S'&&a.kind==='line'&&a.width===28);
  if(r.length!==1||!road||road.start[1]!==110||road.end[1]!==110)return null;
  const entrance=art[0].y+spec.height/2,roadEdge=road.start[1]-road.width/2;
  if(entrance!==75||roadEdge!==96||entrance>=roadEdge)return null;
  // Author one actual 12-unit walkable threshold, no wall, no water, no other
- // large sprite in its 12x13 footprint. It physically meets both surfaces.
+ // large sprite in its 12x21 footprint. It physically meets both surfaces.
  const corridor={x:art[0].x-WIDTH/2,y:entrance,width:WIDTH,height:roadEdge-entrance};
  if(p.art.some(a=>a!==art[0]&&Math.abs(a.x-art[0].x)<WIDTH))return null;
  return Object.freeze({id:'tea-to-street-v1',tileId:tile.cardId,x:corridor.x,y:corridor.y,width:corridor.width,height:corridor.height,roadAt:[110,96],entranceAt:[110,75],rule:'morning-tea'});
