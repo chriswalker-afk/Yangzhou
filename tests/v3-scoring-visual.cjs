@@ -45,7 +45,14 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
  const tea=await page.evaluate(()=>({state:window.YangzhouV3ScoringUI.state(),options:window.YangzhouV3ScoringSession.eligibility(window.YangzhouV3ScoringUI.state())}));
  if(tea.options.length!==1||tea.options[0].type!=='morning-tea'||!tea.options[0].witness?.audited)throw Error('No certified morning-tea eligibility');
  if(await page.locator('#claim').isDisabled())throw Error('Certified teahouse activity not claimable');
- await snap('real-tea-eligible');
+ const connector=await page.evaluate(()=>{
+   const ui=window.YangzhouV3ScoringUI,st=ui.state(),cam=ui.camera(),canvas=document.getElementById('board'),b=canvas.getBoundingClientRect(),scale=canvas.width/b.width,ctx=canvas.getContext('2d');
+   const t=st.base.deck.tiles.find(t=>t.identity==='tea-street');if(!t)return null;
+   const pixel=(x,y)=>{const px=Math.round(scale*(b.width/2+((t.x*220+x)-cam.x)*cam.scale)),py=Math.round(scale*(b.height/2+((t.y*220+y)-cam.y)*cam.scale));return ctx.getImageData(px,py,1,1).data.slice(0,3);};
+   return {path:[...pixel(110,85)],land:[...pixel(140,85)]};
+  });
+  if(!connector||connector.path.reduce((s,v,i)=>s+Math.abs(v-connector.land[i]),0)<65)throw Error('Certified connector is not visibly painted: '+JSON.stringify(connector));
+  await snap('real-tea-eligible');
  await page.click('#claim');
  const claimed=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
  if(claimed.base.claims.length!==1||claimed.base.players[0].tokens[0].activityId!==tea.options[0].id)throw Error('Certified tea visitor ownership not recorded');
