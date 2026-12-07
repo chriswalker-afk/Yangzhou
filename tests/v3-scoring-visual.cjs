@@ -109,8 +109,80 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
   if(resumed.scores.p2!==expected||resumed.events.length!==1)throw Error('Scored '+type+' was not replayed');
   await snap(landmark+'-restored');
  }
- if(rows.length!==27)throw Error('Expected 27 original screenshots');
+ // Seven-rule production journeys. Seeds are from the immutable PR62
+ // 72-card shuffle, verified by tests/v3-final-access.cjs (6, 632, 832).
+ const begin=async (seed,identities)=>{
+  page.once('dialog',d=>d.accept());await page.click('#reset');
+  const order=await page.evaluate(seed=>window.YangzhouV3Deck.order(seed).slice(0,3).map(c=>c.identity),seed);
+  if(identities.some((v,i)=>order[i]!==v))throw Error('Untrusted seeded deck '+seed+' '+JSON.stringify(order));
+  await page.fill('#seed',String(seed));await page.click('#start');
+  await page.waitForFunction(()=>!document.querySelector('#draw').disabled);
+  await painted();
+ };
+ const placeReal=async (x,y,signature)=>{
+  await page.click('#draw');
+  const required=await page.evaluate(signature=>{
+   const s=window.YangzhouV3ScoringUI.state(),C=window.YangzhouV3Catalogue;
+   return C.rotations(window.YangzhouV3Deck.current(s.base.deck).identity).find(r=>C.recipe(window.YangzhouV3Deck.current(s.base.deck).identity,r).signature===signature);
+  },signature);
+  if(!Number.isInteger(required))throw Error('No authored orientation '+signature);
+  for(let k=0;k<4;k++){
+   const actual=await page.evaluate(()=>window.YangzhouV3ScoringUI.state().base.rotation);
+   if(actual===required)break;
+   await page.click('#rotate');
+  }
+  if((await page.evaluate(()=>window.YangzhouV3ScoringUI.state().base.rotation))!==required)throw Error('Could not select legal rotation');
+  await page.selectOption('#positions',x+','+y);
+  await page.click('#place');await page.click('#fit');await painted();
+ };
+ const claimType=async (type,player,points,complete)=>{
+  const options=await page.evaluate(()=>window.YangzhouV3ScoringSession.eligibility(window.YangzhouV3ScoringUI.state()));
+  const activity=options.find(a=>a.type===type);
+  if(!activity||!activity.verified||!activity.witness.audited||await page.locator('#claim').isDisabled())
+   throw Error('Missing actual verified '+type+' claim');
+  await page.selectOption('#activityChoice',activity.id);
+  await page.click('#claim');
+  const now=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
+  if(now.scores[player]!==points)throw Error(type+' wrong score '+JSON.stringify(now.scores));
+  if(complete){
+   if(now.base.claims.some(c=>c.activityId===activity.id)||!now.events.some(e=>e.activityId===activity.id&&e.points===points))
+    throw Error('Completed '+type+' did not return visitor and award exactly once');
+  }else if(!now.base.claims.some(c=>c.activityId===activity.id))
+   throw Error('Unfinished '+type+' failed to retain visitor ownership');
+  return activity;
+ };
+ const resume=async (type,player,points,completed)=>{
+  await page.click('#save');await page.reload();await page.click('#load');await painted();
+  const s=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
+  if(s.scores[player]!==points||(completed&&!s.events.some(e=>e.type===type&&e.points===points)))
+   throw Error('Scored '+type+' did not survive deterministic save replay');
+ };
+ await begin(6,['shop-street']);
+ await placeReal(0,1,'LSLS');await snap('stall-authored-and-accessible');
+ const stall=await claimType('tea-stall','p1',0,false);
+ await snap('stall-visitor-owned');
+ await resume('tea-stall','p1',0,false);await snap('stall-owned-restored');
+ await begin(632,['willow-grove','quiet-street']);
+ await placeReal(0,1,'LLLL');await snap('garden-open-no-false-enclosure');
+ if((await page.locator('#claim').isEnabled()))throw Error('Garden enclosed before real gate route');
+ await page.click('#pass');await page.click('#end');
+ await placeReal(0,2,'LSLS');await snap('garden-physical-fence-and-gate');
+ await claimType('garden-visit','p2',3,true);
+ await resume('garden-visit','p2',3,true);await snap('garden-three-points-restored');
+ await begin(832,['north-landing','quiet-canal','south-landing']);
+ await placeReal(0,1,'LWLW');await snap('canal-authored-pier');
+ if((await page.locator('#claim').isEnabled()))throw Error('Boat claim without distinct destination');
+ await page.click('#pass');await page.click('#end');
+ await placeReal(1,1,'LWLW');
+ await page.click('#pass');await page.click('#end');
+ await placeReal(2,1,'LWLW');await snap('canal-distinct-landing-route');
+ const excursion=await claimType('canal-excursion','p1',8,true);
+ if(excursion.witness.route.length!==3||excursion.witness.pierCardId===excursion.witness.landingCardId)
+  throw Error('Unverified excursion path');
+ await snap('canal-eight-points-return');
+ await resume('canal-excursion','p1',8,true);await snap('canal-scored-restored');
+ if(rows.length!==37)throw Error('Expected 37 original screenshots');
  fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(rows,null,2));
- console.log('PR64 PASS viewport',width,height,'27 original PNGs including authentic tea, courtyard and scenic access and scoring');
+ console.log('PR64 PASS viewport',width,height,'37 original PNGs covering all seven exact audited activity rules');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
