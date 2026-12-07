@@ -42,7 +42,7 @@ switch(cmd.type){
 case 'draw':ok(s.phase==='draw'&&!!card(s),'Draw out of phase');s.phase='place';s.rotation=C.rotations(card(s).identity)[0];s.selection=null;break;
 case 'rotate':ok(s.phase==='place'&&C.rotations(card(s).identity).includes(cmd.rotation),'Invalid rotation or phase');s.rotation=cmd.rotation;s.selection=null;break;
 case 'select':ok(s.phase==='place'&&Number.isInteger(cmd.x)&&Number.isInteger(cmd.y)&&D.positions(s.deck,s.rotation).some(q=>q.x===cmd.x&&q.y===cmd.y),'Illegal position or phase');s.selection={x:cmd.x,y:cmd.y};break;
-case 'cancel':ok(s.phase==='place','Cannot cancel committed tile');s.selection=null;break;
+case 'cancel':ok(s.phase==='place','Cannot cancel committed tile');s.selection=null;s.rotation=C.rotations(card(s).identity)[0];break;
 case 'place':ok(s.phase==='place'&&s.selection,'Cannot place out of phase');{const c=card(s),{x,y}=s.selection;s.deck=D.place(s.deck,x,y,s.rotation);s.lastPlacement={cardId:c.id,x,y,rotation:s.rotation};s.selection=null;s.rotation=null;s.phase='claim';}break;
 case 'discard':ok(s.phase==='place'&&D.options(s.deck).length===0,'Cannot discard placeable tile');s.deck=D.discard(s.deck);s.selection=null;s.rotation=null;s.lastPlacement=null;s.phase=card(s)?'draw':'finished';s.finished=!card(s);break;
 case 'claim':{
