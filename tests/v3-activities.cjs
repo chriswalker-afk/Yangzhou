@@ -22,7 +22,7 @@ check('scenic-visit',{distinctViews:7,streetAccess:true,designatedView:true},tru
 check('scenic-visit',{distinctViews:1,streetAccess:false,designatedView:true},false,0,false);
 assert.throws(()=>A.strictFacts('garden-visit',{gardenTiles:1,pavilionsOrPonds:1,connectedGarden:true,closedPerimeter:'probably'}));
 assert.throws(()=>A.strictFacts('canal-excursion',{distinctWaterTiles:2,scenicBridges:3,certifiedPier:true,distinctLanding:true,navigableRoute:true}));
-assert.throws(()=>A.strictFacts('leisurely-stroll',{distinctPathTiles:2,scenicBridge:false,distinctDestinations:true,continuousStreetRoute:false,bonus:99}),/continuousStreetRoute/);
+assert.throws(()=>A.strictFacts('leisurely-stroll',{distinctPathTiles:2,scenicBridge:false,distinctDestinations:true,continuousStreetRoute:'unknown'}),/continuousStreetRoute/);
 let s=D.initial(5512);
 let g=A.graph(s.tiles);assert.equal(g.components.length,0);
 for(let i=0;i<20;i++){
