@@ -9,7 +9,19 @@ const fixture=B.fixture(),tiles=fixture.tiles,full=fixture.grid;
 const canvas=$('city'),detail=$('detail'),ctx=canvas.getContext('2d'),dc=detail.getContext('2d');
 let assets=null,cityArt=null,cityOld=null,detailArt=null,detailOld=null;
 let ready=false,placed=25,comparison='art',selected=tiles[0],detailZoom=1,pan={x:0,y:0},drag=null;
-const SCALE=canvas.width/(5*220+22),DX=canvas.width/2-(-330)*SCALE,DY=canvas.height/2-550*SCALE;
+const FOCUSES=Object.freeze({
+ market:Object.freeze({left:-4,right:-1,top:0,bottom:2}),
+ canal:Object.freeze({left:-3,right:0,top:1,bottom:3}),
+ willow:Object.freeze({left:-2,right:0,top:0,bottom:2}),
+ full:Object.freeze({left:-4,right:0,top:0,bottom:4})
+});
+let focus='market';
+function camera(){
+ const f=FOCUSES[focus],w=(f.right-f.left+1)*220,h=(f.bottom-f.top+1)*220;
+ const sc=Math.min(canvas.width/(w+34),canvas.height/(h+34));
+ return {scale:sc,dx:canvas.width/2-(f.left+f.right+1)*110*sc,
+  dy:canvas.height/2-(f.top+f.bottom+1)*110*sc};
+}
 const sound=status=>{$('loadStatus').textContent=status;$('loadStatus').dataset.error='false';};
 function paintTile(context,renderer,t,board,{fine=true,access=true,guide=false}={}){
  context.save();context.beginPath();context.rect(t.x*220,t.y*220,220,220);context.clip();
@@ -37,7 +49,7 @@ function scene(){
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.fillStyle='#d3d6c5';ctx.fillRect(0,0,canvas.width,canvas.height);
  const visible=tiles.slice(0,placed),r=comparison==='art'?cityArt:cityOld;
- ctx.save();ctx.setTransform(SCALE,0,0,SCALE,DX,DY);
+ const cam=camera();ctx.save();ctx.setTransform(cam.scale,0,0,cam.scale,cam.dx,cam.dy);
  const option={fine:$('showFine').checked,access:$('showAccess').checked,guide:$('showGuides').checked};
  for(const t of visible)paintTile(ctx,r,t,visible,option);
  const ghost=tiles[placed];
@@ -100,12 +112,18 @@ function setComparison(v){
  comparison=v;$('showArt').setAttribute('aria-pressed',String(v==='art'));
  $('showOld').setAttribute('aria-pressed',String(v==='old'));scene();closeup();
 }
+function setFocus(v){
+ if(!Object.hasOwn(FOCUSES,v))throw Error('Unknown original-art neighbourhood');
+ focus=v;$('sceneFocus').value=v;scene();
+}
 function setZoom(v){
  detailZoom=v;pan={x:0,y:0};
  $('detail1').setAttribute('aria-pressed',String(v===1));
  $('detail3').setAttribute('aria-pressed',String(v===3));closeup();
 }
 function bind(){
+ $('sceneFocus').value=focus;
+ $('sceneFocus').onchange=()=>setFocus($('sceneFocus').value);
  const chooser=$('tileChoice');
  full.forEach((t,i)=>{
   const o=document.createElement('option');o.value=String(i);o.textContent=
@@ -123,7 +141,7 @@ function bind(){
   if(!ready)return;
   const bounds=canvas.getBoundingClientRect(),ux=(e.clientX-bounds.left)*canvas.width/bounds.width,
   uy=(e.clientY-bounds.top)*canvas.height/bounds.height;
-  const x=Math.floor((ux-DX)/SCALE/220),y=Math.floor((uy-DY)/SCALE/220);
+  const cam=camera(),x=Math.floor((ux-cam.dx)/cam.scale/220),y=Math.floor((uy-cam.dy)/cam.scale/220);
   const index=full.findIndex(t=>t.x===x&&t.y===y);if(index>=0)selectTile(index);
  });
  detail.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:pan.x,oy:pan.y};detail.setPointerCapture(e.pointerId);});
@@ -157,6 +175,6 @@ async function start(){
  window.YangzhouV3ArtBUI.metrics={...metrics,loadMs:duration};
 }
 window.YangzhouV3ArtBUI={ready:()=>ready,fixture:()=>fixture,selected:()=>selected,
- getPlaced:()=>placed,setPlaced,setComparison,setZoom,composition:()=>comparison,metrics:null};
+ getPlaced:()=>placed,setPlaced,setComparison,setZoom,setFocus,focus:()=>focus,composition:()=>comparison,metrics:null};
 start().catch(e=>{$('loadStatus').dataset.error='true';$('loadStatus').textContent='ART-B source blocked: '+e.message;console.error(e);});
 })();
