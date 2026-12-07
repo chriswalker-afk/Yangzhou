@@ -46,6 +46,7 @@ fs.mkdirSync(out,{recursive:true});
   await shot('01-source-atlas-overview');
   await page.locator('#cards').scrollIntoViewIfNeeded();await shot('02-all-authored-orientations');
   await select('willow-grove@0');await shot('03-willow-original-1x');
+  await page.locator('#neighbours').scrollIntoViewIfNeeded();await shot('03b-willow-four-matching-neighbours');
   const before=await pixel();await page.click('#showLarge');const noLarge=await pixel();
   assert.notEqual(before,noLarge,'Changing large art layer must affect original drawing');
   await page.click('#showLarge');
@@ -54,10 +55,28 @@ fs.mkdirSync(out,{recursive:true});
   await page.click('#zoom1');
   await page.click('#showTopology');await shot('05-verified-port-guides');await page.click('#showTopology');
   await select('tea-street@1');await shot('06-authored-teahouse-street');
+  await page.locator('#neighbours').scrollIntoViewIfNeeded();await shot('06b-teahouse-real-road-joins');
   const keyBr=await page.evaluate(()=>window.YangzhouV3ArtAtlasUI.all().find(e=>e.id==='stone-bridge')?.key);
   assert(keyBr);await select(keyBr);await shot('07-existing-east-west-bridge');
+  await page.locator('#neighbours').scrollIntoViewIfNeeded();await shot('07b-bridge-water-and-street-joins');
   await select('north-landing@1');await shot('08-real-painted-canal-and-landing');
+  await page.locator('#neighbours').scrollIntoViewIfNeeded();await shot('08b-canal-north-and-south-joins');
   await select('courtyard-hall@0');await shot('09-courtyard-gate-connected-neighbours');
+  await page.locator('#neighbours').scrollIntoViewIfNeeded();await shot('09b-courtyard-street-path-real-neighbours');
+  // Five painted centres must exist at their exact local-world atlas
+  // coordinates after compositing, not merely as a list of matching strings.
+  const actualPaint=await page.evaluate(()=>{
+   const M=window.YangzhouV3ArtAtlas,ui=window.YangzhouV3ArtAtlasUI,e=ui.selected(),
+    cv=document.getElementById('neighbours'),ctx=cv.getContext('2d'),scale=cv.width/730,
+    sx=cv.width/2-110*scale,sy=cv.height/2-110*scale;
+   return M.neighbours(e.id,e.rotation).tiles.map(t=>{
+    const x=Math.round(sx+(t.x*220+110)*scale),y=Math.round(sy+(t.y*220+110)*scale);
+    const color=[...ctx.getImageData(x,y,1,1).data];
+    return {x,y,color,diff:Math.abs(color[0]-222)+Math.abs(color[1]-218)+Math.abs(color[2]-206)};
+   });
+  });
+  assert.equal(actualPaint.length,5);
+  assert(actualPaint.every(x=>x.color[3]===255&&x.diff>15),JSON.stringify(actualPaint));
   await page.locator('#audit').scrollIntoViewIfNeeded();await shot('10-sha256-asset-ledger');
   const search=await page.locator('#assetFilter');await search.fill('moss-clump');
   const c=await page.locator('#inventoryRows tr').count();assert(c>=3&&c<=5,'Provenance search did not match original moss assets');
@@ -79,7 +98,7 @@ fs.mkdirSync(out,{recursive:true});
   await page.locator('#scene').scrollIntoViewIfNeeded();
   await shot('14-original-layer3-5x5-review');
   assert.deepEqual(errors,[],'Unexpected ART-A Javascript errors');
-  assert.equal(rows.length,14);
+  assert.equal(rows.length,19);
   fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(rows,null,2));
   console.log('ART-A ORIGINAL VISUAL ACCEPTANCE PASS',width+'x'+height,'14 full original screenshots, 30 source thumbnails and all 19 identities; manifests and reference comparisons valid.');
  }finally{await browser.close();}
