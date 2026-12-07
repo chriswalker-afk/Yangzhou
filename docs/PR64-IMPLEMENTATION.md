@@ -1,5 +1,26 @@
 # PR64 implementation and acceptance checkpoint — 2026-12-07
 
+## Continuation: actual source geometry, four certified activity types (2026-12-07)
+
+This section supersedes the original zero-eligibility audit below. At PR64 continuation the **original** 19-identity catalogue and 30 orientation recipes were retained unchanged. Four activity types can now have authentic game-board witnesses because scoring mode explicitly draws and audits their required access paths; the remaining three continue to return **no** live candidates.
+
+1. **Morning tea:** accepted `tea-house-01` candidate art is 84×46 at (110,52), with frontage y=75. The *actual V3* east–west street is 28 world units wide at y=110, beginning at y=96. `assets/v3/tea-access.js` draws an actual 12×21 stone walkway from y=75 to y=96 (not the obsolete 44-wide route). `activity-engine.production` rebuilds the 3×3 occupancy and distinct amenity facts from board tiles. A real claimed teahouse can score 10 plus qualifying amenities on completion, or the verified floor-half incomplete value at deck exhaustion.
+2. **Leisurely stroll:** requires **two distinct real teahouse entrance anchors** with the above drawn pedestrian connection and a shortest **street-only** route of at least three distinct tiles between them, selected deterministically from the verified graph. No canal/bridge cross-mode shortcut. Each endpoint pair has its own stable ID, 4+path length + bridge bonus (if actually traversed), scored once.
+3. **Courtyard gathering:** existing `courtyard-hall` wall audit confirms a closed vector rectangle, an actual 30-world-unit moon gate at (110,178) with 14-unit clearance, the existing paved hall threshold, and no gap in the perimeter. Only when an exact `quiet-street` tile lies immediately south (both facing edges L, but **not** inferred walkability) does `landmark-access.js` draw a 12-wide outside path from the genuine gate exterior y=186 to the tile edge and continue visibly from the neighbour's top edge to its actual 28-unit street at y=96. Full certified single-tile courtyard scores 2; internal garden bonus is **not assumed**.
+4. **Scenic visit:** actual `garden-pavilion-01` (52×52, centred (110,103)) has an authored garden view and a matching open garden feature. Only an exact south-adjacent `quiet-street` with a collision-audited, visibly painted 12-wide path from the pavilion south frontage y=129 to that neighbour's actual road makes it accessible. One certified garden-view anchor scores 8. No presumed distant sightline or road accessibility.
+
+**Still blocked:** tea-stall (no genuine named stall/food amenity access), canal excursion (no distinct verified visitor pier and landing/lake pair connected by water), garden visit (open garden art and L–L adjacency do not certify a complete physical garden perimeter). Their scoring formulas and synthetic fixture tests remain but their production eligibility is unconditionally absent. Claiming these would be fabrication.
+
+`activity-engine.evidence` independently recomputes each original source-derived proof from the replayed board and rejects altered endpoint IDs, street routes, access paths, facts and score members. The UI uses that same deterministic production authority without importing fixture providers or trusting saved score state. Original WebP/PNG assets are entirely unchanged. Real hot-seat claims, cooperative score events, once-only event logging, visitor returns and replay are exercised by new five-viewport journeys for tea, courtyard and scenic routes. The compact layout has been improved with persistent on-board points and tighter city-fit framing.
+
+Automated screenshot targets are now **PR61 4 + PR62 7 + PR63 18 + PR64 27 = 56 original PNGs per viewport**, **280 across five viewports**, compared to the original 235; all inherited evidence is preserved. The original PR64 implementation checkpoint below remains as historical evidence of why synthetic-only eligibility was rejected.
+
+**Release decision remains conservative:** this is a playable **four-activity experimental subset**, not the seven-activity PR64 release specified in `docs/PR64.md`. PR #65 must remain **DRAFT, UNMERGED** until the other three genuinely supported visual/geometry contracts exist, the entire exact-head acceptance is reviewed and independent postmerge deployment verification can actually run. No next-PR plan has been created.
+
+---
+
+
+
 ## Immutable baseline
 - PR63 merged main: `6c2b5e8250a0486e922cfee10a1bab70d0e7bb02`, tree `69c4d6c981f81166c61eca8ebff2213793d93021`.
 - Production verification inherited: GitHub Actions `47723381945` succeeded for 103 public HTTPS/SHA-256 matches.
