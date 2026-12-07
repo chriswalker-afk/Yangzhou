@@ -64,7 +64,7 @@ function pairs(tiles){
  }
  return out.sort((a,b)=>a.landCardId.localeCompare(b.landCardId));
 }
-function paint(ctx,tiles,tile){
+function paint(ctx,tiles,tile,texture){
  for(const p of pairs(tiles)){
   const isLand=tile.cardId===p.landCardId,isStreet=tile.cardId===p.streetCardId;
   if(!isLand&&!isStreet)continue;
@@ -73,6 +73,13 @@ function paint(ctx,tiles,tile){
   ctx.save();
   ctx.fillStyle='#938b7c';ctx.fillRect(x-1,y,p.width+2,h);
   ctx.fillStyle='#d0c3ab';ctx.fillRect(x,y,p.width,h);
+  if(texture){
+   const tw=texture.naturalWidth||texture.width,th=texture.naturalHeight||texture.height;
+   if(tw!==480||th!==800)throw Error('Unexpected certified walkway texture');
+   ctx.save();ctx.beginPath();ctx.rect(x,y,p.width,h);ctx.clip();
+   for(let yy=y;yy<y+h;yy+=20)ctx.drawImage(texture,x,yy,p.width,20);
+   ctx.restore();
+  }
   ctx.strokeStyle='#a29a8b';ctx.lineWidth=.65;
   ctx.beginPath();
   for(let yy=portion.from+8;yy<portion.to;yy+=10){ctx.moveTo(x+2,tile.y*220+yy);ctx.lineTo(x+p.width-2,tile.y*220+yy);}
