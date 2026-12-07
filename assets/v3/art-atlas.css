@@ -34,3 +34,20 @@ h1,h2,h3{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.015em}h1{f
  .inspector .tabs{margin:6px 0}
  .inspector .tabs button{padding:4px 7px}
 }
+
+/* Compact portrait: prioritise reaching the actual painting, not the long
+   explanatory key, without hiding the real SHA ledger or source links. */
+@media(max-width:420px){
+ .masthead p{display:none}
+ .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .metrics>div{min-height:51px;padding:5px}
+ .metrics b{font-size:16px}
+ .metrics small{font-size:9px}
+ .status{padding:5px 7px;font-size:11px}
+ .filters .quick-note,.filters .key,.filters .small{display:none}
+ .filters{padding:8px}
+ .filters h2{font-size:17px;margin:0}
+ .filters label{margin:6px 0 3px}
+ .filters input,.filters select{min-height:30px;padding:4px 7px}
+ .filters .secondary{margin-top:8px;padding:5px}
+}
