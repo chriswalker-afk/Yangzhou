@@ -10,15 +10,15 @@
 The current game really uses the V3 textures, edge paintings and original-derived sprites. It does **not** use old V2 complete-square paintings as its main tile material. However, its 19 semantic tile identities and 30 allowed orientations are assembled from sparse one-time roles in the 5×5 artwork review, not from a finished art-directed tile library.
 
 The source audit checked **58 actual committed V3 WebP/SVG/PNG binaries** outside preview/source directories:
-- **56** had explicit active or archived checksum/byte contracts in the existing manifests.
+- **56** were in the main active/archived checksum ledgers; the superseded grass v1 is separately recorded in the material manifest's version history, giving **57 manifest-derived records** and one otherwise unmanifested retired sprite.
 - **12** were certified for *specific reviewed V3 uses*: 8 large sprites, the painted moon gate and 3 continuous-wall materials.
 - **41** were other active candidates, with **0 production artwork approvals**.
 - **35** active binary records lack a committed/verified original PNG master in the current source inventory. This is a provenance issue, not proof that the derivative WebP is corrupt.
-- **2** binaries need separate manifest reconciliation: original grass v1 (`assets/v3/materials/grass-01-lossless.webp`, SHA-256 `6f2d66fe8de1091112609c65c6cb9a563dc0f8189d85b8e5a528c6b1273f5ebb`) and the retired side-facing moon gate (`assets/v3/large/side-facing-moon-gate-01.webp`, SHA-256 `c8426580ee3d0ac8cf14fc6837be754853007205f08c46b19f07f634e3fa72bb`). Neither is promoted as an active gameplay asset.
+- **Two historical binaries need clear provenance labels:** the original grass v1 (`assets/v3/materials/grass-01-lossless.webp`, SHA-256 `6f2d66fe8de1091112609c65c6cb9a563dc0f8189d85b8e5a528c6b1273f5ebb`) and the retired side-facing moon gate (`assets/v3/large/side-facing-moon-gate-01.webp`, SHA-256 `c8426580ee3d0ac8cf14fc6837be754853007205f08c46b19f07f634e3fa72bb`). The grass v1 checksum is present under the material manifest's `previousVersion`; the retired side-facing moon gate has no dedicated current manifest and requires provenance reconciliation. Neither is promoted as active gameplay artwork.
 - The current 30 tile recipes reference **36** of the 42 original large/fine sprite IDs, leaving six painted component IDs unused by the semantic catalogue.
 - **6/30** supported orientations have **no large painted source component**; **23/30** have only one; **18/30** have no accepted fine-detail placements. **29/30 have at most one large sprite.**
 
-These numbers were derived directly by `tests/v3-art-atlas.cjs` from the *real*, 19-entry `tile-catalogue.js` and all committed source manifests. Complete per-binary **SHA-256, byte size, dimensions, status, provenance and per-identity gaps** are exported in `artifacts/v3/art-a/source-audit.json` and `composition-audit.md` by ART-A CI, and the 56 manifest records are readable in the atlas.
+These numbers were derived directly by `tests/v3-art-atlas.cjs` from the *real*, 19-entry `tile-catalogue.js` and all committed source manifests. Complete per-binary **SHA-256, byte size, dimensions, status, provenance and per-identity gaps** are exported in `artifacts/v3/art-a/source-audit.json` and `composition-audit.md` by ART-A CI, and all 58 audited records (including the two clearly marked historical files) are readable in the atlas.
 
 ## 19-identity visual triage
 
