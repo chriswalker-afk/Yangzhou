@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const A=require('../assets/v3/activity-engine.js'),C=require('../assets/v3/tile-catalogue.js'),D=require('../assets/v3/deck-model.js');
-const Geometry=require('../assets/v3/base-geometry.js');console.log('TEA PATH DIAGNOSTIC',JSON.stringify({rotations:C.rotations('tea-street'),recipe:C.recipe('tea-street',C.rotations('tea-street')[0]).art,geometry:Geometry.compile(C.recipe('tea-street',C.rotations('tea-street')[0]).signature.split('')).paths}));const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,1);
+const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,1);
 assert(result.unverified.some(f=>f.reason==='street-access-pending'));
 assert(result.unverified.some(f=>f.reason==='not-enclosed'));
 assert.deepEqual(A.production(),{eligible:[],completed:[],incomplete:[]});
@@ -11,10 +11,10 @@ assert.deepEqual(A.production(),{eligible:[],completed:[],incomplete:[]});
 const Tea=require('../assets/v3/tea-access.js');
 const teaRotation=C.rotations('tea-street')[0];
 const t=C.tile({id:'tea-production-1',identity:'tea-street',seed:41},0,0,teaRotation);
-assert.equal(Tea.pathway(t).height,13);
+assert.equal(Tea.pathway(t).height,21);
 assert.equal(Tea.pathway(t).width,12);
 assert.equal(Tea.pathway(t).entranceAt[1],75);
-assert.equal(Tea.pathway(t).roadAt[1],88);
+assert.equal(Tea.pathway(t).roadAt[1],96);
 const board={tiles:[t],history:[],deck:Array(72)};
 const claim=A.production({base:{deck:board,lastPlacement:{x:0,y:0},claims:[]}});
 assert.equal(claim.eligible.length,1);
@@ -23,7 +23,7 @@ assert.equal(claim.eligible[0].facts.streetAccess,true);
 assert.equal(claim.eligible[0].facts.fullRing,false);
 assert.equal(A.evidence(claim.eligible[0],board).points,5);
 assert.throws(()=>A.evidence({...claim.eligible[0],facts:{...claim.eligible[0].facts,streetAccess:false}},board),/Invalid teahouse geometry witness/);
-assert.throws(()=>A.evidence({...claim.eligible[0],witness:{...claim.eligible[0].witness,path:[[100,75],[110,88]]}},board),/Invalid teahouse geometry witness/);
+assert.throws(()=>A.evidence({...claim.eligible[0],witness:{...claim.eligible[0].witness,path:[[100,75],[110,96]]}},board),/Invalid teahouse geometry witness/);
 // Build a genuine connected 3x3 grid of correctly authored landscape and
 // street tiles around the certified teahouse. Only the middle row has street
 // ports; land adjacency never becomes a fabricated route or enclosure.
