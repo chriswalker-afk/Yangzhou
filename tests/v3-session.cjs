@@ -53,4 +53,17 @@ rejected(()=>act(s,'claim',{activityId:'fixture:'+s.lastPlacement.cardId,tokenId
 s=act(s,'claim',{activityId:'fixture:'+s.lastPlacement.cardId,tokenId:'p1-v1'},fixture);
 const malicious=JSON.parse(S.serialise(s));malicious.commands.at(-1).tokenId='p2-v1';rejected(()=>S.restore(JSON.stringify(malicious),fixture));
 const extra=JSON.parse(S.serialise(s));extra.unexpected=true;rejected(()=>S.restore(JSON.stringify(extra),fixture));
+// A fixture may advertise the same component again, but an existing owner's
+// first claim makes a new competing token illegal even on a later turn.
+let claimed=S.setup({seed:41});claimed=act(claimed,'draw');
+let first=D.options(claimed.deck)[0];if(first.rotation!==claimed.rotation)claimed=act(claimed,'rotate',{rotation:first.rotation});
+claimed=act(claimed,'select',{x:first.x,y:first.y});claimed=act(claimed,'place');
+const shared=()=>[{id:'shared-component',verified:true,eligible:true,touchedByPlacement:true,claimed:false}];
+claimed=act(claimed,'claim',{activityId:'shared-component',tokenId:'p1-v1'},shared);
+claimed=act(claimed,'end');claimed=act(claimed,'draw');
+const next=D.options(claimed.deck);
+if(next.length){const q=next[0];if(q.rotation!==claimed.rotation)claimed=act(claimed,'rotate',{rotation:q.rotation});
+claimed=act(claimed,'select',{x:q.x,y:q.y});claimed=act(claimed,'place');
+rejected(()=>act(claimed,'claim',{activityId:'shared-component',tokenId:'p2-v1'},shared));}
+else {claimed=act(claimed,'discard');}
 console.log('PR63 PASS',games,'complete deterministic 2-4 player sessions',draws,'resolved draws, replay and token validation');
