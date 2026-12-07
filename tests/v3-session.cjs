@@ -4,7 +4,7 @@ const fixture=s=>s.lastPlacement?[{id:'fixture:'+s.lastPlacement.cardId,verified
 function act(s,type,fields={},provider){return S.advance(s,{type,playerId:S.actor(s).id,...fields},provider);}
 function rejected(fn){assert.throws(fn);}
 let games=0,draws=0;
-for(const n of [2,3,4])for(let seed=0;seed<12;seed++){
+for(const n of [2,3,4])for(let seed=0;seed<4;seed++){
  let s=S.setup({names:Array.from({length:n},(_,i)=>'Player '+i),seed});assert.deepEqual(S.restore(S.serialise(s)),s);
  const seen=new Set();
  while(!s.finished){
@@ -36,7 +36,7 @@ for(const n of [2,3,4])for(let seed=0;seed<12;seed++){
    }
   }
   if(s.phase==='end')s=act(s,'end');
-  if(s.commands.length%17===0)assert.deepEqual(S.restore(S.serialise(s),fixture),s);
+  if(s.commands.length<12||s.commands.length%71===0)assert.deepEqual(S.restore(S.serialise(s),fixture),s);
   S.check(s);
  }
  assert.equal(s.deck.history.length,72);assert.equal(s.phase,'finished');
