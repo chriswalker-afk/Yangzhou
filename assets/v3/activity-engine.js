@@ -129,7 +129,10 @@ function teahouseStroll(board,a,b,g){
 function production(session,action){
  if(!session||!session.base?.deck)return {eligible:[],completed:[],incomplete:[]};
  const board=session.base.deck,centers=board.tiles.filter(t=>t.identity==='tea-street'),last=session.base.lastPlacement;
- const list=centers.map(t=>morningTea(board,t)).filter(Boolean),network=graph(board.tiles);\n for(let i=0;i<centers.length;i++)for(let j=i+1;j<centers.length;j++){\n  const stroll=teahouseStroll(board,centers[i],centers[j],network);if(stroll)list.push(stroll);\n }
+ const list=centers.map(t=>morningTea(board,t)).filter(Boolean),network=graph(board.tiles);
+ for(let i=0;i<centers.length;i++)for(let j=i+1;j<centers.length;j++){
+  const stroll=teahouseStroll(board,centers[i],centers[j],network);if(stroll)list.push(stroll);
+ }
  const placed=t=>last&&Math.abs(t.x-last.x)<=1&&Math.abs(t.y-last.y)<=1;
  for(const a of list){
   if(a.type==='morning-tea'){
