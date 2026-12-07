@@ -360,5 +360,5 @@ function metrics(tiles){
  return {baseline,finished,fineBefore,fineAfter,skipped,source};
 }
 return freeze({VERSION:1,RECIPES,GRID,SIGS,variant,orientation,compose,fixture,metrics,
- inPaintedPath,wallsSafe});
+ inPaintedPath,wallsSafe,shadedUnderstorey});
 });
