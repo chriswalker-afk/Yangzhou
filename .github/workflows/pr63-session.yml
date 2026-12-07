@@ -1,0 +1,51 @@
+name: PR63 local session acceptance
+on:
+  push:
+    branches: ["feat/pr63-players-turns-visitors"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reducer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/v3/session-model.js
+      - run: node --check assets/v3/session-ui.js
+      - run: node --check tests/v3-session-visual.cjs
+      - run: node tests/v3-session.cjs
+      - run: node tests/v3-deck.cjs
+      - run: node tests/v3-deck-balance.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1024x768','768x1024','844x390','390x844']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture original screenshots
+        env:
+          PR63_VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pr63-http.log 2>&1 &
+          sleep 2
+          node tests/v3-session-visual.cjs
+      - name: Preserve original screenshot bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr63-original-${{ matrix.viewport }}
+          path: artifacts/v3/pr63/
+          retention-days: 14
