@@ -1,0 +1,136 @@
+/* PR64: auditable graph and scoring-rule mathematics. No fabricated live activities. */
+(function(root,factory){
+ const n=typeof module!=='undefined'&&module.exports;
+ const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue);
+ if(n)module.exports=api;else root.YangzhouV3Activities=api;
+})(typeof window!=='undefined'?window:null,function(T,C){
+'use strict';
+const DIR=T.directions;
+const TYPES=Object.freeze(['morning-tea','tea-stall','canal-excursion','garden-visit','courtyard-gathering','leisurely-stroll','scenic-visit']);
+function requireThat(value,message){if(!value)throw Error(message);}
+const coord=t=>t.x+','+t.y;
+const node=(type,t)=>type+':'+coord(t);
+const cmp=(a,b)=>a.localeCompare(b);
+const integer=(x,min=0)=>Number.isSafeInteger(x)&&x>=min;
+function graph(tiles){
+ requireThat(Array.isArray(tiles)&&tiles.length>0&&tiles.length<=250,'Invalid board');
+ const byPos=new Map(),nodes=new Map(),edges=new Map(),routes=new Map();
+ for(const tile of tiles){
+  requireThat(tile&&Number.isInteger(tile.x)&&Number.isInteger(tile.y)&&Math.abs(tile.x)<=1000&&Math.abs(tile.y)<=1000,'Invalid coordinates');
+  const k=coord(tile);requireThat(!byPos.has(k),'Duplicate tile');
+  const expected=C.tile({id:tile.cardId,identity:tile.identity,seed:tile.seed},tile.x,tile.y,tile.rotation);
+  requireThat(expected.edges.join('')===tile.edges.join(''),'Unverified tile topology');
+  byPos.set(k,tile);
+  const r=C.routes(tile.identity,tile.rotation);
+  routes.set(k,r);
+  for(const route of r){
+   const id=node(route.type,tile);requireThat(!nodes.has(id),'Duplicate transport node');
+   nodes.set(id,{id,type:route.type,x:tile.x,y:tile.y,ports:route.ports.slice().sort()});
+   edges.set(id,new Set());
+  }
+ }
+ for(const [k,tile] of byPos)for(let i=0;i<4;i++){
+  const [dx,dy]=DIR[i],neighbor=byPos.get((tile.x+dx)+','+(tile.y+dy));
+  if(!neighbor)continue;
+  requireThat(tile.edges[i]===neighbor.edges[(i+2)%4],'Unmatched edge');
+  const type=tile.edges[i];if(type==='L')continue;
+  requireThat(type==='S'||type==='W','Unknown route');
+  const a=node(type,tile),b=node(type,neighbor);
+  requireThat(nodes.get(a)?.ports.includes(i)&&nodes.get(b)?.ports.includes((i+2)%4),'Uncertified internal route');
+  edges.get(a).add(b);edges.get(b).add(a);
+ }
+ const components=[],belong=new Map(),visited=new Set();
+ for(const id of [...nodes.keys()].sort(cmp)){
+  if(visited.has(id))continue;
+  const queue=[id];visited.add(id);
+  for(let i=0;i<queue.length;i++)for(const adjacent of [...edges.get(queue[i])].sort(cmp)){
+   if(!visited.has(adjacent)){visited.add(adjacent);queue.push(adjacent);}
+  }
+  const members=queue.sort(cmp),type=nodes.get(id).type;
+  // Identity anchored to the lexicographically first persistent port-bearing tile.
+  // Component members may grow or merge; replay derives all changes from the board.
+  const component={id:'component:'+members[0],type,nodes:members};
+  components.push(component);for(const member of members)belong.set(member,component.id);
+ }
+ return {nodes,edges,byPos,routes,components,belong};
+}
+function shortest(g,type,from,to){
+ requireThat(type==='S'||type==='W','Invalid route kind');
+ const start=type+':'+from,end=type+':'+to;
+ if(!g.nodes.has(start)||!g.nodes.has(end)||start===end)return null;
+ const seen=new Set([start]),pending=[[start]];
+ while(pending.length){
+  const path=pending.shift(),last=path[path.length-1];
+  if(last===end)return path.map(p=>p.slice(2));
+  for(const next of [...g.edges.get(last)].sort(cmp))if(!seen.has(next)){seen.add(next);pending.push([...path,next]);}
+ }
+ return null;
+}
+function audit(){
+ const catalogue=C.audit(),unverified=[],possibleTransport=[];
+ for(const entry of C.list)for(const rotation of C.rotations(entry.id)){
+  const recipe=C.recipe(entry.id,rotation);
+  for(const f of recipe.features){
+   const reason=f.eligibility||(f.type==='scenic-bridge'?'scenic-bonus-only':f.access?'endpoint-or-rule-proof-incomplete':'no-certified-access-or-perimeter');
+   unverified.push({identity:entry.id,rotation,feature:f.id,reason});
+  }
+  possibleTransport.push({identity:entry.id,rotation,ports:C.routes(entry.id,rotation).map(x=>({type:x.type,ports:x.ports}))});
+ }
+ return {identities:catalogue.identities,orientations:catalogue.orientations,featureAnchors:unverified.length,unverified,possibleTransport,productionClaimable:0};
+}
+// A verified production activity must be computed from the graph and genuinely
+// certified geometry. PR62 metadata cannot prove even one seven-rule activity.
+// Keep the production provider empty until new actual anchors are signed off.
+function production(){return {eligible:[],completed:[],incomplete:[]};}
+function strictFacts(type,f){
+ requireThat(TYPES.includes(type)&&f&&typeof f==='object'&&!Array.isArray(f),'Unsupported activity');
+ const number=(name,min=0)=>{requireThat(integer(f[name],min),name+' must be an integer >= '+min);return f[name];};
+ const bool=name=>{requireThat(typeof f[name]==='boolean',name+' must be verified');return f[name];};
+ const valid=(...names)=>names.every(bool);
+ let complete=false,base=0,minimum=false;
+ switch(type){
+ case 'morning-tea':{
+  const amenities=number('distinctAmenities');
+  requireThat(amenities<=8,'Invalid amenities');
+  const access=bool('streetAccess'),ring=bool('fullRing');
+  minimum=access;complete=access&&ring;base=10+Math.min(4,amenities);break;}
+ case 'tea-stall':{
+  const food=number('foodNeighbors');requireThat(food<=4,'Invalid food neighbors');
+  const access=bool('streetAccess'),ring=bool('fourNeighbors');
+  minimum=access;complete=access&&ring;base=4+2*Math.min(4,food);break;}
+ case 'canal-excursion':{
+  const tiles=number('distinctWaterTiles'),bridges=number('scenicBridges');
+  requireThat(bridges<=tiles,'Impossible bridge count');
+  const pier=bool('certifiedPier'),destination=bool('distinctLanding'),route=bool('navigableRoute');
+  minimum=pier&&destination&&route&&tiles>=3;complete=minimum;
+  base=5+tiles+2*bridges;break;}
+ case 'garden-visit':{
+  const tiles=number('gardenTiles',1),views=number('pavilionsOrPonds');
+  const connected=bool('connectedGarden'),enclosure=bool('closedPerimeter');
+  requireThat(views<=tiles*4,'Impossible garden anchors');
+  minimum=connected;complete=connected&&enclosure;base=3*tiles+2*views;break;}
+ case 'courtyard-gathering':{
+  const tiles=number('compoundTiles',1),garden=bool('internalGarden'),wall=bool('closedWall'),gate=bool('streetLinkedGate');
+  minimum=gate;complete=wall&&gate;base=2*tiles+(garden?3:0);break;}
+ case 'leisurely-stroll':{
+  const tiles=number('distinctPathTiles'),bridge=bool('scenicBridge'),dest=bool('distinctDestinations'),route=bool('continuousStreetRoute');
+  minimum=dest&&route&&tiles>=3;complete=minimum;base=4+tiles+(bridge?2:0);break;}
+ case 'scenic-visit':{
+  const views=number('distinctViews'),accessible=bool('streetAccess'),view=bool('designatedView');
+  minimum=accessible&&view&&views>0;complete=minimum;base=Math.min(12,6+2*views);break;}
+ }
+ requireThat(Number.isSafeInteger(base),'Score overflow');
+ return {type,complete,minimum,base,points:complete?base:minimum?Math.floor(base/2):0};
+}
+function evidence(activity,board){
+ requireThat(activity&&typeof activity.id==='string'&&/^[a-zA-Z0-9:_,.-]{1,96}$/.test(activity.id),'Invalid activity ID');
+ requireThat(TYPES.includes(activity.type),'Invalid activity type');
+ requireThat(Array.isArray(activity.members)&&activity.members.length>0&&activity.members.length<=20&&new Set(activity.members).size===activity.members.length,'Invalid activity members');
+ requireThat(activity.members.every(id=>typeof id==='string'&&/^[a-zA-Z0-9:_,.-]{1,96}$/.test(id)),'Invalid member ID');
+ const result=strictFacts(activity.type,activity.facts);
+ // Source must explicitly certify geometry; production generates no such proofs.
+ requireThat(activity.verified===true&&activity.witness&&activity.witness.audited===true&&activity.witness.boardSize===board.tiles.length,'Unverified geometry witness');
+ return result;
+}
+return Object.freeze({TYPES,graph,shortest,audit,production,strictFacts,evidence});
+});
