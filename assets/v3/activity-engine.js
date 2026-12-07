@@ -156,7 +156,7 @@ function production(session,action){
  }
  return {
   eligible:list.filter(a=>a.touchedByPlacement),
-  completed:list.filter(a=>a.type==='leisurely-stroll'||a.facts.fullRing),
+  completed:list.filter(a=>a.type!=='morning-tea'||a.facts.fullRing),
   incomplete:board.history.length===board.deck.length?list.filter(a=>a.type==='morning-tea'&&!a.facts.fullRing&&session.base.claims.some(c=>c.activityId===a.id)):[]
  };
 }
