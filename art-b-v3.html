@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yangzhou ART-B — First painted connected city (original assets)</title>
+<link rel="stylesheet" href="assets/v3/art-b.css"></head><body>
+<header><div class="title"><p class="eyebrow">YANGZHOU · ORIGINAL PAINTED TILE ASSEMBLY</p><h1>A city made of paintings</h1><p>ART-B · Connected visual composition lab. Actual original Jiangnan assets; no baked tile images.</p></div>
+<nav aria-label="Other Yangzhou reviews"><a href="v3-tile-atlas.html">ART-A source atlas</a><a href="scoring-v3-art-preview.html">Play scored ART-B preview</a><a href="scoring-v3.html">Unchanged live game</a></nav></header>
+<main>
+<section class="hero paper" aria-labelledby="sceneTitle">
+<div class="head"><div><span class="eyebrow">ONE CONTINUOUS LANDSCAPE · FIVE BY FIVE</span><h2 id="sceneTitle">Courtyards, bridges and canals</h2><p id="summary">Loading the original source textures and artwork…</p></div><span class="tag">VISUAL REVIEW · NOT YET APPROVED</span></div>
+<div class="toolbar">
+ <div class="segmented" role="group" aria-label="Compare painted tile compositions"><button type="button" id="showArt" aria-pressed="true">Art-directed</button><button type="button" id="showOld" aria-pressed="false">Original sparse recipes</button></div>
+ <label><input id="showFine" type="checkbox" checked> Fine details</label><label><input id="showAccess" type="checkbox" checked> Gates and docks</label><label><input id="showGuides" type="checkbox"> Tile joins</label>
+</div>
+<div class="canvas-box"><canvas id="city" width="1100" height="1100" aria-label="25 true V3 tiles painted in a legal connected city scene"></canvas><span class="watermark">REAL V3 TEXTURES · ORIGINAL INDIVIDUAL PAINTINGS</span></div>
+<div class="journey" aria-label="Legal tile placement walkthrough">
+ <div><strong id="journeyTitle">Real starter garden</strong><p id="journeyInfo">Ready to place the first connected card.</p></div>
+ <div class="journey-actions"><button type="button" id="previous">Undo tile</button><button type="button" id="next" class="primary">Place next legal tile</button><button type="button" id="all">See full city</button><button type="button" id="restart">Starter only</button></div>
+</div>
+<p class="hint" id="geometryNote">Every position is checked by the same V3 placement engine as the live game; street width 28, canal width 88, artwork compass-upright.</p>
+</section>
+<aside class="inspector paper" aria-labelledby="tileTitle"><div class="head"><div><span class="eyebrow">INSPECT ORIGINAL SOURCE PAINTINGS</span><h2 id="tileTitle">Willow garden</h2><p id="tileMeta">Local coordinates and source layers</p></div></div>
+<label class="smallLabel" for="tileChoice">Inspect one tile</label><select id="tileChoice"></select>
+<div class="detail-controls"><button type="button" id="detail1" aria-pressed="true">1× whole tile</button><button type="button" id="detail3" aria-pressed="false">3× original brushwork</button><button type="button" id="recenter">Re-centre</button></div>
+<div class="canvas-box detail-box"><canvas id="detail" width="700" height="700" tabindex="0" aria-label="Source-painted tile detail; drag to pan at 3x zoom"></canvas><span class="watermark">ARTWORK REMAINS UPRIGHT</span></div>
+<div class="detail-stats"><div><b id="beforeCount">—</b><small>Before · source sprites</small></div><div><b id="afterCount">—</b><small>ART-B · source sprites</small></div><div><b id="detailCount">—</b><small>Fine decorations</small></div></div>
+<h3>Exact composition recipe</h3><p class="muted" id="tileTheme">Source painting composition is never assigned by tile coordinates.</p>
+<div class="chips" id="tilesources"></div><h3>Art-direction decisions</h3><p class="muted" id="tileGaps"></p>
+<div class="explain"><strong>Scoring never changes</strong><p>The route edges, identity, building positions, gate openings, visitor activities, score and replay stay exactly as in PR64. Painted details are placed only where safe.</p></div>
+</aside>
+<section class="evidence paper" aria-labelledby="evidenceTitle"><span class="eyebrow">REAL SOURCE ASSET ACCEPTANCE</span><h2 id="evidenceTitle">What this first vertical slice proves</h2>
+<div class="evidence-grid">
+ <article><h3>Authentic connected streets</h3><p>Teahouse and shopfront both face the same narrow paving. A finished planting composition surrounds the corridor while preserving real street access and the shop's tea-and-pastry stall.</p></article>
+ <article><h3>Courtyard, willow garden and moon gate</h3><p>Original hall, threshold and continuous white walls stay fixed. The separate willow garden keeps its genuinely painted fenced perimeter and an unblocked 28-unit south gate.</p></article>
+ <article><h3>Legible canals and bridge</h3><p>Original bank pigments and source canal water stay aligned across tiles. The east–west bridge retains the only documented approved orientation; a north–south artwork is not invented.</p></article>
+ <article><h3>Reused, editable paintings</h3><p>Each addition is an explicitly named original component with local coordinates, clearance tests and an inspectable source ID—not a regenerated full-square tile bitmap.</p></article>
+</div>
+<div class="status" id="loadStatus" role="status" aria-live="polite">Verifying source imagery…</div>
+<p class="muted">Source certification remains scoped to prior approved uses. This is an artistic proposal, not historical authentication. Compare it with <a href="layer2-all-assets-v3.html">Layer 2 originals</a>, <a href="layer3-fine-details-v3.html">Layer 3 originals</a> and the <a href="scoring-v3.html">published scoring game</a>.</p>
+</section>
+</main><footer>Yangzhou ART-B · independent original-art composition review · exact 220-unit tile geometry · no production replacement</footer>
+<script src="tile-topology.js"></script><script src="assets/v3/base-geometry.js"></script><script src="assets/v3/material-runtime.js"></script><script src="assets/v3/edge-system.js"></script><script src="assets/v3/canal-bank-art.js"></script><script src="assets/v3/path-verge-art.js"></script><script src="assets/v3/layer2-placements.js"></script><script src="assets/v3/wall-geometry.js"></script><script src="assets/v3/wall-profile.js"></script><script src="assets/v3/wall-roof-texture.js"></script><script src="assets/v3/wall-face-materials.js"></script><script src="assets/v3/courtyard-paving.js"></script><script src="assets/v3/courtyard-walkway.js"></script><script src="assets/v3/moon-gate-frame.js"></script><script src="assets/v3/seven-candidates.js"></script><script src="assets/v3/all-layer2-review.js"></script><script src="assets/v3/layer3-fine-details.js"></script><script src="assets/v3/sandbox-model.js"></script><script src="assets/v3/sandbox-renderer.js"></script><script src="assets/v3/tile-catalogue.js"></script><script src="assets/v3/tea-access.js"></script><script src="assets/v3/landmark-access.js"></script><script src="assets/v3/final-access.js"></script><script src="assets/v3/art-b-scene-recipes.js"></script><script src="assets/v3/art-b-ui.js"></script>
+</body></html>
