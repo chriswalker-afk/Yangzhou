@@ -42,7 +42,8 @@ async function run(){
   assert.equal(init.n,25);assert.equal(init.originals,5);
   assert(init.metrics.finished>init.metrics.baseline&&init.metrics.fineAfter>init.metrics.fineBefore,JSON.stringify(init.metrics));
   assert(init.scroll<=init.viewport+3,'Horizontal content clipped '+JSON.stringify(init));
-  await shot('01-full-curated-original-paintings','#city');
+  assert.equal(await page.evaluate(()=>window.YangzhouV3ArtBUI.focus()),'market');
+  await shot('01-curated-twelve-tile-market-and-courtyard','#city');
   const art=await pixel('#city');
   await page.click('#showOld');const before=await pixel('#city');
   assert.notEqual(art,before,'Original and art-directed compositions look identical');
@@ -53,13 +54,16 @@ async function run(){
   await shot('04-real-next-placement','#city');
   await page.evaluate(()=>window.YangzhouV3ArtBUI.setPlaced(10));
   await shot('05-ten-legal-placements','#city');
-  await page.click('#all');await shot('06-completed-25-legal-placements','#city');
+  await page.click('#all');await page.selectOption('#sceneFocus','full');
+  assert.equal(await page.evaluate(()=>window.YangzhouV3ArtBUI.focus()),'full');
+  await shot('06-completed-25-legal-placements','#city');
   await choose('willow-grove','LLLL');await shot('07-fenced-willow-overview','#detail');
   await page.click('#detail3');const enlarged=await pixel('#detail');await shot('08-real-3x-brushwork','#detail');
   await page.click('#detail1');assert.notEqual(await pixel('#detail'),enlarged);
   await choose('courtyard-hall','LLLL');await shot('09-courtyard-source-and-gate','#detail');
   await choose('tea-street','LSLS');await shot('10-teahouse-connection-and-original-facade','#detail');
   await choose('shop-street','LSLS');await shot('11-shopfront-food-and-details','#detail');
+  await page.selectOption('#sceneFocus','canal');
   await choose('north-landing','LWLW');await shot('12-pier-with-original-waterside-painting','#detail');
   await choose('stone-bridge','WSWS');await shot('13-correct-east-west-bridge','#detail');
   await choose('canal-junction','WWLW');await shot('14-original-canal-junction','#detail');
