@@ -1,0 +1,108 @@
+name: ART-B connected original-art slice and inherited exact-head acceptance
+on:
+  push:
+    branches: ['feat/art-b-connected-painted-slice']
+  pull_request:
+    branches: ['feat/art-a-v3-tile-atlas']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  maths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ART-B source-integrity and actual legal-placement tests
+        run: |
+          node --check assets/v3/art-b-scene-recipes.js
+          node --check assets/v3/art-b-review-bridge.js
+          node --check assets/v3/art-b-scoring-ui.js
+          node --check assets/v3/art-b-ui.js
+          node --check tests/v3-art-b.cjs
+          node --check tests/v3-art-b-visual.cjs
+          node tests/v3-art-atlas.cjs
+          node tests/v3-art-b.cjs
+      - name: Preserve PR61–PR64 1200 seeded deck simulations and exact scoring
+        run: |
+          node tests/v3-session.cjs
+          node tests/v3-deck.cjs
+          node tests/v3-deck-balance.cjs
+          node tests/v3-activities.cjs
+          node tests/v3-final-access.cjs
+          node tests/v3-scoring-session.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-b-scene-recipe-source-contracts-and-original-provenance
+          path: |
+            artifacts/v3/art-a/
+            artifacts/v3/art-b/
+          retention-days: 30
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1024x768','768x1024','844x390','390x844']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser and original painted renderer dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Preserve PR61–PR64 and ART-A, plus actual ART-B scored visual journeys
+        env:
+          PR61_VIEWPORT: ${{ matrix.viewport }}
+          PR62_VIEWPORT: ${{ matrix.viewport }}
+          PR63_VIEWPORT: ${{ matrix.viewport }}
+          PR64_VIEWPORT: ${{ matrix.viewport }}
+          ARTA_VIEWPORT: ${{ matrix.viewport }}
+          ARTB_VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/art-b-http.log 2>&1 &
+          sleep 2
+          node tests/v3-sandbox-visual.cjs
+          node tests/v3-deck-visual.cjs
+          node tests/v3-session-visual.cjs
+          node tests/v3-scoring-visual.cjs
+          node tests/v3-art-atlas-visual.cjs
+          node tests/v3-art-b-visual.cjs
+      - name: Check all 112 original viewport PNGs and SHA256 manifests
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib,struct
+          n=0
+          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19),('art-b',27)):
+              base=pathlib.Path('artifacts/v3')/stage
+              files=list(base.rglob('manifest.json'))
+              if stage in ('art-a','art-b'):
+                  files=[x for x in files if x.parent.name=='${{ matrix.viewport }}']
+              assert len(files)==1,(stage,files)
+              data=json.loads(files[0].read_text())
+              assert len(data)==count,(stage,len(data))
+              for row in data:
+                  raw=pathlib.Path(row['path']).read_bytes()
+                  assert raw[:8]==b'\x89PNG\r\n\x1a\n',row['path']
+                  assert len(raw)==row['bytes'],row['path']
+                  assert hashlib.sha256(raw).hexdigest()==row['sha256'],row['path']
+                  w,h=struct.unpack('>II',raw[16:24])
+                  assert (w,h)==tuple(map(int,'${{ matrix.viewport }}'.split('x'))),(row['path'],(w,h))
+                  n+=1
+          assert n==112,n
+          print('ART-B ORIGINAL PNG ACCEPTED',n,'original full-view images; 85 legacy +27 ART-B at 5 viewports')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-b-source-painted-original-${{ matrix.viewport }}
+          path: artifacts/v3/
+          retention-days: 30
