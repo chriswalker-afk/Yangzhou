@@ -56,13 +56,13 @@ jobs:
           node tests/v3-deck-visual.cjs
           node tests/v3-session-visual.cjs
           node tests/v3-scoring-visual.cjs
-      - name: Verify all 50 PNG bytes and original screenshot manifests
+      - name: Verify all 56 PNG bytes and original screenshot manifests
         if: always()
         run: |
           python3 - <<'PY'
           import hashlib,json,pathlib,struct
           total=0
-          for stage,n in (('pr61',4),('pr62',7),('pr63',18),('pr64',21)):
+          for stage,n in (('pr61',4),('pr62',7),('pr63',18),('pr64',27)):
               base=pathlib.Path('artifacts/v3')/stage
               manifests=list(base.rglob('manifest.json'))
               assert len(manifests)==1,(stage,manifests)
@@ -76,8 +76,8 @@ jobs:
                   w,h=struct.unpack('>II',b[16:24])
                   assert w>0 and h>0,(stage,w,h)
                   total+=1
-          assert total==50,total
-          print('All 50 original screenshot files verified',total)
+          assert total==56,total
+          print('All 56 original screenshot files verified',total)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
