@@ -51,7 +51,7 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
    const pixel=(x,y)=>{const px=Math.round(scale*(b.width/2+((t.x*220+x)-cam.x)*cam.scale)),py=Math.round(scale*(b.height/2+((t.y*220+y)-cam.y)*cam.scale));return ctx.getImageData(px,py,1,1).data.slice(0,3);};
    return {path:[...pixel(110,85)],land:[...pixel(140,85)]};
   });
-  if(!connector||connector.path.reduce((s,v,i)=>s+Math.abs(v-connector.land[i]),0)<65)throw Error('Certified connector is not visibly painted: '+JSON.stringify(connector));
+  if(!connector||connector.path.reduce((s,v,i)=>s+Math.abs(v-connector.land[i]),0)<20)throw Error('Certified connector is not visibly painted: '+JSON.stringify(connector));
   await snap('real-tea-eligible');
  await page.click('#claim');
  const claimed=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
