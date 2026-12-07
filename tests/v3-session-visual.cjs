@@ -17,7 +17,15 @@ const folder=path.join('artifacts/v3/pr63',width+'x'+height);fs.mkdirSync(folder
   const samples=await page.evaluate(()=>{const ui=window.YangzhouV3SessionUI,st=ui.state(),cam=ui.camera(),cn=document.getElementById('board'),b=cn.getBoundingClientRect(),dpr=cn.width/b.width,ctx=cn.getContext('2d');return st.deck.tiles.map(t=>{const x=Math.round(dpr*(b.width/2+((t.x+.5)*220-cam.x)*cam.scale)),y=Math.round(dpr*(b.height/2+((t.y+.5)*220-cam.y)*cam.scale));return{x,y,alpha:x>=0&&y>=0&&x<cn.width&&y<cn.height?ctx.getImageData(x,y,1,1).data[3]:-1};});});
   if(samples.length!==2||samples.some(p=>p.alpha<230))throw Error('Placed tile artwork not painted at its physical adjacent world location: '+JSON.stringify(samples));
   await page.click('#pass');await page.click('#end');await image('handoff-'+n);
-  await page.click('#save');await page.reload();await page.click('#load');await image('resume-'+n);
+  await page.click('#save');await page.reload();await page.click('#load');
+  await page.waitForFunction(()=>{
+    const ui=window.YangzhouV3SessionUI;if(!ui)return false;
+    const st=ui.state(),cam=ui.camera(),canvas=document.getElementById('board');if(!st||!st.deck.tiles.length)return false;
+    const bounds=canvas.getBoundingClientRect(),dpr=canvas.width/bounds.width,t=st.deck.tiles[0];
+    const x=Math.round(dpr*(bounds.width/2+((t.x+.5)*220-cam.x)*cam.scale)),y=Math.round(dpr*(bounds.height/2+((t.y+.5)*220-cam.y)*cam.scale));
+    return x>=0&&y>=0&&x<canvas.width&&y<canvas.height&&canvas.getContext('2d').getImageData(x,y,1,1).data[3]>=230;
+  },{timeout:12000});
+  await image('resume-'+n);
   page.once('dialog',d=>d.accept());await page.click('#reset');
  }
  if(rows.length!==18)throw Error('Expected 18 original screenshots');
