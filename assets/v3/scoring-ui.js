@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),S=window.YangzhouV3ScoringSession,D=wind
 const canvas=$('board'),ctx=canvas.getContext('2d'),preview=$('preview'),pc=preview.getContext('2d');
 let s=null,ready=false,renderer,mini,walkwayTexture=null,drag=null,scheduled=false;
 let w=1,h=1,dpr=1,camera={x:110,y:110,scale:1};
-const marks=['●','◆','▲','■'],Tea=window.YangzhouV3TeaAccess,Landmark=window.YangzhouV3LandmarkAccess;
+const marks=['●','◆','▲','■'],Tea=window.YangzhouV3TeaAccess,Landmark=window.YangzhouV3LandmarkAccess,Final=window.YangzhouV3FinalAccess;
 function info(t,error=false){$('hint').textContent=t;$('hint').dataset.error=String(error);}
 function resize(){const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);draw();}
 function fit(){if(!s)return;const xs=s.base.deck.tiles.map(t=>t.x),ys=s.base.deck.tiles.map(t=>t.y);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);camera.x=(x0+x1+1)*110;camera.y=(y0+y1+1)*110;camera.scale=Math.max(.002,Math.min(1.4,w/((x1-x0+1.4)*220),h/((y1-y0+1.4)*220)));draw();}
@@ -13,7 +13,7 @@ function visible(x,y){return Math.abs((x+.5)*220-camera.x)<w/(2*camera.scale)+11
 function paint(t){
  const sx=x=>Math.round(dpr*(w/2+(x-camera.x)*camera.scale)),sy=y=>Math.round(dpr*(h/2+(y-camera.y)*camera.scale));
  const x0=sx(t.x*220),y0=sy(t.y*220),x1=sx((t.x+1)*220),y1=sy((t.y+1)*220);
- ctx.save();ctx.setTransform((x1-x0)/220,0,0,(y1-y0)/220,x0-t.x*(x1-x0),y0-t.y*(y1-y0));renderer.draw(t);Tea.draw(ctx,t,walkwayTexture);Landmark.paint(ctx,s.base.deck.tiles,t,walkwayTexture);ctx.restore();
+ ctx.save();ctx.setTransform((x1-x0)/220,0,0,(y1-y0)/220,x0-t.x*(x1-x0),y0-t.y*(y1-y0));renderer.draw(t);Tea.draw(ctx,t,walkwayTexture);Landmark.paint(ctx,s.base.deck.tiles,t,walkwayTexture);Final.paint(ctx,s.base.deck.tiles,t,walkwayTexture);ctx.restore();
 }
 function draw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,preview.width,preview.height);
  if(!s||!ready)return;
