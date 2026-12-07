@@ -1,9 +1,9 @@
 /* PR64: auditable graph and scoring-rule mathematics. No fabricated live activities. */
 (function(root,factory){
  const n=typeof module!=='undefined'&&module.exports;
- const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue,n?require('./tea-access.js'):root.YangzhouV3TeaAccess);
+ const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue,n?require('./tea-access.js'):root.YangzhouV3TeaAccess,n?require('./landmark-access.js'):root.YangzhouV3LandmarkAccess);
  if(n)module.exports=api;else root.YangzhouV3Activities=api;
-})(typeof window!=='undefined'?window:null,function(T,C,Tea){
+})(typeof window!=='undefined'?window:null,function(T,C,Tea,Landmark){
 'use strict';
 const DIR=T.directions;
 const TYPES=Object.freeze(['morning-tea','tea-stall','canal-excursion','garden-visit','courtyard-gathering','leisurely-stroll','scenic-visit']);
@@ -88,7 +88,7 @@ function audit(){
  }
  const teahouse=C.tile({id:'tea-access-audit',identity:'tea-street',seed:1},0,0,C.rotations('tea-street')[0]);
  return {identities:catalogue.identities,orientations:catalogue.orientations,featureAnchors:unverified.length,unverified,possibleTransport,
- productionClaimable:Tea.pathway(teahouse)?2:0,certifiedAccess:['tea-to-street-v1','teahouse-stroll-v1']};
+ productionClaimable:Tea.pathway(teahouse)?4:0,certifiedAccess:['tea-to-street-v1','teahouse-stroll-v1','courtyard-gate-to-street-v1','pavilion-garden-to-street-v1']};
 }
 // A visible, geometry-audited 12x13 passage from the existing teahouse
 // frontage to the 44-unit street is painted ONLY in the scoring study.
@@ -126,6 +126,15 @@ function teahouseStroll(board,a,b,g){
   verified:true,touchedByPlacement:false,eligible:true,claimed:false
  };
 }
+function certifiedLandmark(board,p){
+ const id=(p.kind==='courtyard-gathering'?'courtyard:':'scenic:')+p.landCardId;
+ return {id,type:p.kind,members:[id],
+  facts:p.kind==='courtyard-gathering'?{compoundTiles:1,internalGarden:false,closedWall:true,streetLinkedGate:true}:
+   {distinctViews:1,streetAccess:true,designatedView:true},
+  witness:{audited:true,boardSize:board.tiles.length,proof:p.proof,landCardId:p.landCardId,
+   streetCardId:p.streetCardId,routeEndpoints:p.routeEndpoints,gate:p.gate},
+  verified:true,touchedByPlacement:false,eligible:true,claimed:false};
+}
 function production(session,action){
  if(!session||!session.base?.deck)return {eligible:[],completed:[],incomplete:[]};
  const board=session.base.deck,centers=board.tiles.filter(t=>t.identity==='tea-street'),last=session.base.lastPlacement;
@@ -133,13 +142,16 @@ function production(session,action){
  for(let i=0;i<centers.length;i++)for(let j=i+1;j<centers.length;j++){
   const stroll=teahouseStroll(board,centers[i],centers[j],network);if(stroll)list.push(stroll);
  }
+ for(const pair of Landmark.pairs(board.tiles))list.push(certifiedLandmark(board,pair));
  const placed=t=>last&&Math.abs(t.x-last.x)<=1&&Math.abs(t.y-last.y)<=1;
  for(const a of list){
   if(a.type==='morning-tea'){
    const tile=centers.find(t=>t.cardId===a.witness.cardId);
    a.touchedByPlacement=!!placed(tile);
-  }else{
+  }else if(a.type==='leisurely-stroll'){
    a.touchedByPlacement=!!last&&a.witness.route.includes(last.x+','+last.y);
+  }else{
+   a.touchedByPlacement=!!last&&[a.witness.landCardId,a.witness.streetCardId].includes(last.cardId);
   }
  }
  return {
@@ -196,6 +208,15 @@ function evidence(activity,board){
  const result=strictFacts(activity.type,activity.facts);
  // Source must explicitly certify geometry; production generates no such proofs.
  requireThat(activity.verified===true&&activity.witness&&activity.witness.audited===true&&activity.witness.boardSize===board.tiles.length,'Unverified geometry witness');
+ if(['courtyard-gate-to-street-v1','pavilion-garden-to-street-v1'].includes(activity.witness.proof)){
+  const land=board.tiles.find(t=>t.cardId===activity.witness.landCardId);
+  const street=board.tiles.find(t=>t.cardId===activity.witness.streetCardId);
+  const pair=Landmark.verify(land,street),expected=pair?certifiedLandmark(board,pair):null;
+  requireThat(expected&&activity.type===expected.type&&
+    JSON.stringify(expected.facts)===JSON.stringify(activity.facts)&&
+    JSON.stringify(expected.witness)===JSON.stringify(activity.witness)&&
+    JSON.stringify(expected.members)===JSON.stringify(activity.members),'Invalid landmark access witness');
+ }
  if(activity.witness.proof==='teahouse-stroll-v1'){
   requireThat(activity.type==='leisurely-stroll'&&Array.isArray(activity.witness.endpointIds)&&activity.witness.endpointIds.length===2,'Invalid walking endpoint proof');
   const [a,b]=activity.witness.endpointIds.map(id=>board.tiles.find(t=>t.cardId===id));
