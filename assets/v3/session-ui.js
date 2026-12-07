@@ -13,7 +13,7 @@ function visible(x,y){return Math.abs((x+.5)*220-camera.x)<w/(2*camera.scale)+11
 function paint(t){
  const sx=x=>Math.round(dpr*(w/2+(x-camera.x)*camera.scale)),sy=y=>Math.round(dpr*(h/2+(y-camera.y)*camera.scale));
  const x0=sx(t.x*220),y0=sy(t.y*220),x1=sx((t.x+1)*220),y1=sy((t.y+1)*220);
- ctx.save();ctx.setTransform((x1-x0)/220,0,0,(y1-y0)/220,x0,y0);renderer.draw(t);ctx.restore();
+ ctx.save();ctx.setTransform((x1-x0)/220,0,0,(y1-y0)/220,x0-t.x*(x1-x0),y0-t.y*(y1-y0));renderer.draw(t);ctx.restore();
 }
 function draw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,preview.width,preview.height);
  if(!s||!ready)return;
