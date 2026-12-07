@@ -56,11 +56,12 @@ assert(full.fineAfter>full.fineBefore,'ART-B has not actually placed authentic f
 assert(full.finished-full.baseline>=7,'ART-B connected scene still sparse in original large sprite artwork');
 assert(full.fineAfter-full.fineBefore>=24,'ART-B connected scene lacks designed fine-detail richness');
 assert(B.RECIPES['stone-bridge'].large.length===0,'Do not put a second bridge or pavilion over real water');
-assert.deepEqual(D.audit?.()||{},D.audit?.()||{});
+assert.equal(D.initial(20261207).deck.length,72);
 // PR64 source catalogue and scoring rules remain the only possible activity
 // proof. Scene decoration is forbidden from altering activity facts.
-const before=A.production({base:{deck:{tiles:f.grid},claims:[],lastPlacement:f.grid.at(-1)}});
-const after=A.production({base:{deck:{tiles:f.grid},claims:[],lastPlacement:f.grid.at(-1)}});
+const scoringBoard={tiles:f.grid,history:[],deck:[]};
+const before=A.production({base:{deck:scoringBoard,claims:[],lastPlacement:f.grid.at(-1)}});
+const after=A.production({base:{deck:scoringBoard,claims:[],lastPlacement:f.grid.at(-1)}});
 same(before,after);
 assert(before.eligible.every(e=>e.witness?.audited));
 for(const a of before.eligible)assert(A.evidence(a,{tiles:f.grid}).points>=0);
