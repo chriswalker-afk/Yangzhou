@@ -10,7 +10,7 @@ const assert=(p,m)=>{if(!p)throw Error(m);};
 const copy=s=>JSON.parse(JSON.stringify(s));
 const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
 const id=a=>typeof a==='string'&&/^[a-zA-Z0-9:_,.-]{1,96}$/.test(a);
-const defaults=()=>A.production();
+const defaults=(s,action)=>A.production(s,action);
 function setup(opts){
  const base=S.setup(opts);
  return {version:VERSION,mode:'scored-session',base,scores:Object.fromEntries(base.players.map(p=>[p.id,0])),events:[],scoredMembers:[]};
@@ -18,7 +18,7 @@ function setup(opts){
 const actor=s=>S.actor(s.base),card=s=>S.card(s.base),available=s=>S.available(s.base);
 function checkedSource(source,s,action){
  assert(source===undefined||typeof source==='function','Invalid scoring authority');
- const v=source?source(s,action):defaults();
+ const v=source?source(s,action):defaults(s,action);
  assert(v&&typeof v==='object'&&['eligible','completed','incomplete'].every(k=>Array.isArray(v[k])&&v[k].length<=150),'Invalid activity provider response');
  for(const k of ['eligible','completed','incomplete'])for(const a of v[k]){A.evidence(a,s.base.deck);assert(a.members.includes(a.id)||k!=='eligible','Missing activity anchor');}
  return v;
@@ -97,7 +97,17 @@ function advance(prior,cmd,source){
   assert(requested&&requested.members.every(m=>!s.base.claims.some(c=>c.activityId===m)),'Claimed or unverified component');
  }
  s.base=S.advance(s.base,cmd,provider);
- if(cmd.type==='place'||cmd.type==='claim'||cmd.type==='pass')resolveCompleted(s,source);
+ if(cmd.type==='place'){
+  // An already owned activity may complete as the tile is placed.
+  // An unclaimed activity remains claimable this turn, before resolution.
+  const v=checkedSource(source,s,'complete');
+  for(const a of [...v.completed].sort((a,b)=>a.id.localeCompare(b.id))){
+   if(!a.members.some(m=>s.base.claims.some(c=>c.activityId===m))||
+      a.members.some(m=>s.scoredMembers.includes(m)))continue;
+   scoreEvent(s,a,'complete');
+  }
+ }
+ if(cmd.type==='claim'||cmd.type==='pass')resolveCompleted(s,source);
  if(s.base.finished)finalise(s,source);
  assertState(s);return s;
 }
