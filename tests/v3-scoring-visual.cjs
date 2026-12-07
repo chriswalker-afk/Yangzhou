@@ -29,8 +29,32 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
   if(saved.base.turn!==1||saved.base.deck.tiles.length!==2||saved.events.length)throw Error('Incorrect restored scored session');
   page.once('dialog',d=>d.accept());await page.click('#reset');
  }
- if(rows.length!==18)throw Error('Expected 18 original screenshots');
+ // Authoritative geometry, not a fixture: seek a deterministic real tea-street
+ // opening and prove the claim is offered, committed, saved and replayed.
+ const teaSeed=await page.evaluate(()=>{
+  const D=window.YangzhouV3Deck;
+  for(let seed=0;seed<2000;seed++)if(D.current(D.initial(seed)).identity==='tea-street')return seed;
+  return -1;
+ });
+ if(teaSeed<0)throw Error('Missing deterministic tea-street test seed');
+ await page.fill('#seed',String(teaSeed));await snap('real-tea-setup');
+ await page.click('#start');await painted();await page.click('#draw');
+ const realOptions=await page.locator('#positions option').count();
+ if(realOptions<2)throw Error('No legal teahouse position');
+ await page.selectOption('#positions',{index:1});await page.click('#place');await painted();
+ const tea=await page.evaluate(()=>({state:window.YangzhouV3ScoringUI.state(),options:window.YangzhouV3ScoringSession.eligibility(window.YangzhouV3ScoringUI.state())}));
+ if(tea.options.length!==1||tea.options[0].type!=='morning-tea'||!tea.options[0].witness?.audited)throw Error('No certified morning-tea eligibility');
+ if(await page.locator('#claim').isDisabled())throw Error('Certified teahouse activity not claimable');
+ await snap('real-tea-eligible');
+ await page.click('#claim');
+ const claimed=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
+ if(claimed.base.claims.length!==1||claimed.base.players[0].tokens[0].activityId!==tea.options[0].id)throw Error('Certified tea visitor ownership not recorded');
+ await page.click('#save');await page.reload();await page.click('#load');await painted();
+ const restored=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
+ if(restored.base.claims.length!==1||restored.base.claims[0].activityId!==tea.options[0].id)throw Error('Certified tea claim not replayed');
+ await snap('real-tea-owned-and-restored');
+ if(rows.length!==21)throw Error('Expected 21 original screenshots');
  fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(rows,null,2));
- console.log('PR64 PASS viewport',width,height,'18 original PNGs with painted board and empty scoring eligibility');
+ console.log('PR64 PASS viewport',width,height,'21 original PNGs including real certified teahouse ownership');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
