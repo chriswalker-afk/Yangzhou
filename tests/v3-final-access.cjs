@@ -69,4 +69,18 @@ assert.throws(()=>A.evidence({...excursion,witness:{...excursion.witness,pierRan
 assert.throws(()=>A.evidence({...excursion,facts:{...excursion.facts,distinctWaterTiles:2}},boatBoard),/Invalid canal pier route proof/);
 assert.deepEqual(new Set(A.TYPES).size,7);
 assert.equal(A.audit().productionClaimable,7);
+
+// Reproducible browser seeds: these are genuine unmodified 72-card shuffled
+// decks, not injected activity fixtures or altered draw orders.
+const D=require('../assets/v3/deck-model.js');
+let stallSeed=-1,gardenSeed=-1,canalSeed=-1;
+for(let seed=0;seed<250000&&(stallSeed<0||gardenSeed<0||canalSeed<0);seed++){
+ const d=D.order(seed);
+ if(stallSeed<0&&d[0].identity==='shop-street')stallSeed=seed;
+ if(gardenSeed<0&&d[0].identity==='willow-grove'&&d[1].identity==='quiet-street')gardenSeed=seed;
+ if(canalSeed<0&&d[0].identity==='north-landing'&&d[1].identity==='quiet-canal'&&d[2].identity==='south-landing')canalSeed=seed;
+}
+assert(stallSeed>=0&&gardenSeed>=0&&canalSeed>=0,'Missing deterministic original-deck visual journeys');
+console.log('PR64 visual seed witnesses',JSON.stringify({stallSeed,gardenSeed,canalSeed}));
+
 console.log('PR64 seven-rule geometry PASS: authored shop stall, fenced gate, distinct pier/landing and three-tile water navigation');
