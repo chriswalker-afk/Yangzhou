@@ -1,0 +1,57 @@
+name: Independent PR64 production HTTPS verification
+on:
+  push:
+    branches: ["verify/pr64-production"]
+permissions:
+  contents: read
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 22def75652fb99d0316d71b92b499a98313032bc
+      - name: Verify every public scored runtime and protected asset against exact merged source
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, pathlib, ssl, time, urllib.request
+          expected_merge = "22def75652fb99d0316d71b92b499a98313032bc"
+          base = "https://chriswalker-afk.github.io/Yangzhou/"
+          root = pathlib.Path(".")
+          files = {"index.html","playable-v3.html","deck-v3.html","session-v3.html","scoring-v3.html","tile-topology.js","tile-art-v2.js"}
+          for p in pathlib.Path("assets/v3").rglob("*"):
+              if p.is_file() and p.suffix.lower() in (".js",".webp",".json",".svg",".png",".jpg"):
+                  if "previews" not in p.parts:
+                      files.add(p.as_posix())
+          context = ssl.create_default_context()
+          def verify(path):
+              local = hashlib.sha256((root/path).read_bytes()).hexdigest()
+              url = base + path + "?pr64="+expected_merge[:12]
+              for attempt in range(10):
+                  try:
+                      request = urllib.request.Request(url, headers={"Cache-Control":"no-cache","User-Agent":"Yangzhou-PR64-verifier"})
+                      with urllib.request.urlopen(request, timeout=35, context=context) as response:
+                          assert response.status == 200 and response.geturl().startswith("https://"), (path, response.status, response.geturl())
+                          data = response.read()
+                      remote = hashlib.sha256(data).hexdigest()
+                      assert remote == local, (path,local,remote)
+                      return (path,len(data),local)
+                  except Exception as error:
+                      print(f"Retry {attempt+1}/10 {path}: {error!r}",flush=True)
+                      if attempt == 9: raise
+                      time.sleep(min(15,2+attempt*2))
+          for attempt in range(24):
+              try:
+                  proof = verify("scoring-v3.html")
+                  print("SCORING ENTRY EXACT MATCH",proof,flush=True)
+                  break
+              except Exception as error:
+                  print("Merged site not yet deployed:",repr(error),flush=True)
+                  if attempt == 23: raise
+                  time.sleep(15)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              matches=list(pool.map(verify,sorted(files)))
+          for path,size,sha in matches: print(f"VERIFIED HTTPS {path} {size} {sha}",flush=True)
+          print(f"PR64 PRODUCTION ACCEPTED {len(matches)} EXACT HTTPS SOURCE SHA256 FILE MATCHES merged {expected_merge}",flush=True)
+          PY
