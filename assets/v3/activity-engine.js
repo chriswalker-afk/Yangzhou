@@ -1,9 +1,9 @@
 /* PR64: auditable graph and scoring-rule mathematics. No fabricated live activities. */
 (function(root,factory){
  const n=typeof module!=='undefined'&&module.exports;
- const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue,n?require('./tea-access.js'):root.YangzhouV3TeaAccess,n?require('./landmark-access.js'):root.YangzhouV3LandmarkAccess);
+ const api=factory(n?require('../../tile-topology.js'):root.YangzhouTileTopology,n?require('./tile-catalogue.js'):root.YangzhouV3Catalogue,n?require('./tea-access.js'):root.YangzhouV3TeaAccess,n?require('./landmark-access.js'):root.YangzhouV3LandmarkAccess,n?require('./final-access.js'):root.YangzhouV3FinalAccess);
  if(n)module.exports=api;else root.YangzhouV3Activities=api;
-})(typeof window!=='undefined'?window:null,function(T,C,Tea,Landmark){
+})(typeof window!=='undefined'?window:null,function(T,C,Tea,Landmark,Final){
 'use strict';
 const DIR=T.directions;
 const TYPES=Object.freeze(['morning-tea','tea-stall','canal-excursion','garden-visit','courtyard-gathering','leisurely-stroll','scenic-visit']);
@@ -88,7 +88,7 @@ function audit(){
  }
  const teahouse=C.tile({id:'tea-access-audit',identity:'tea-street',seed:1},0,0,C.rotations('tea-street')[0]);
  return {identities:catalogue.identities,orientations:catalogue.orientations,featureAnchors:unverified.length,unverified,possibleTransport,
- productionClaimable:Tea.pathway(teahouse)?4:0,certifiedAccess:['tea-to-street-v1','teahouse-stroll-v1','courtyard-gate-to-street-v1','pavilion-garden-to-street-v1']};
+ productionClaimable:Tea.pathway(teahouse)?7:0,certifiedAccess:['tea-to-street-v1','teahouse-stroll-v1','courtyard-gate-to-street-v1','pavilion-garden-to-street-v1','painted-tea-stall-v1','real-fenced-garden-v1','pier-to-landing-v1']};
 }
 // A visible, geometry-audited 12x13 passage from the existing teahouse
 // frontage to the 44-unit street is painted ONLY in the scoring study.
@@ -135,10 +135,59 @@ function certifiedLandmark(board,p){
    streetCardId:p.streetCardId,routeEndpoints:p.routeEndpoints,gate:p.gate},
   verified:true,touchedByPlacement:false,eligible:true,claimed:false};
 }
+function certifiedStall(board,t){
+ const art=Final.shop(t);if(!art)return null;
+ const byPos=new Map(board.tiles.map(v=>[coord(v),v]));
+ const neighbours=[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>byPos.get((t.x+dx)+','+(t.y+dy)));
+ const foods=neighbours.filter(v=>v&&Final.shop(v)).length;
+ const id='stall:'+t.cardId;
+ return {id,type:'tea-stall',members:[id],
+  facts:{foodNeighbors:foods,streetAccess:true,fourNeighbors:neighbours.every(Boolean)},
+  witness:{audited:true,boardSize:board.tiles.length,proof:'painted-tea-stall-v1',
+   cardId:t.cardId,booth:art.box,streetEdgeY:art.roadY,foodNeighborIds:neighbours.filter(v=>v&&Final.shop(v)).map(v=>v.cardId).sort()},
+  verified:true,touchedByPlacement:false,eligible:true,claimed:false};
+}
+function certifiedGarden(board,pair){
+ const id='garden:'+pair.landCardId;
+ return {id,type:'garden-visit',members:[id],
+  // This fence encloses exactly one isolated garden plot. No L-L transfer
+  // is used to enlarge the component or silently award a pavilion bonus.
+  facts:{gardenTiles:1,pavilionsOrPonds:0,connectedGarden:true,closedPerimeter:true},
+  witness:{audited:true,boardSize:board.tiles.length,proof:'real-fenced-garden-v1',
+   landCardId:pair.landCardId,streetCardId:pair.roadCardId,
+   fence:pair.fence,gate:pair.gate,gateWidth:pair.gateWidth},
+  verified:true,touchedByPlacement:false,eligible:true,claimed:false};
+}
+function certifiedBoat(board,pier,landing,network){
+ if(!pier||!landing||pier.cardId===landing.cardId)return null;
+ const route=shortest(network,'W',coord(pier),coord(landing));
+ if(!route||route.length<3||new Set(route).size!==route.length)return null;
+ const north=Final.dock(pier),south=Final.dock(landing);
+ if(!north||!south||north.kind!=='pier'||south.kind!=='destination')return null;
+ const bridges=route.filter(k=>network.byPos.get(k)?.identity==='stone-bridge');
+ const id='excursion:'+pier.cardId+':'+landing.cardId;
+ return {id,type:'canal-excursion',members:[id],
+  facts:{distinctWaterTiles:route.length,scenicBridges:bridges.length,certifiedPier:true,
+   distinctLanding:true,navigableRoute:true},
+  witness:{audited:true,boardSize:board.tiles.length,proof:'pier-to-landing-v1',
+   pierCardId:pier.cardId,landingCardId:landing.cardId,route,
+   scenicBridgeIds:bridges.map(k=>network.byPos.get(k).cardId),
+   pierRange:north.ramp,landingRange:south.ramp},
+  verified:true,touchedByPlacement:false,eligible:true,claimed:false};
+}
 function production(session,action){
  if(!session||!session.base?.deck)return {eligible:[],completed:[],incomplete:[]};
  const board=session.base.deck,centers=board.tiles.filter(t=>t.identity==='tea-street'),last=session.base.lastPlacement;
  const list=centers.map(t=>morningTea(board,t)).filter(Boolean),network=graph(board.tiles);
+ for(const t of board.tiles)if(t.identity==='shop-street'){
+  const stall=certifiedStall(board,t);if(stall)list.push(stall);
+ }
+ for(const garden of Final.pairs(board.tiles).gardens)list.push(certifiedGarden(board,garden));
+ const piers=board.tiles.filter(t=>t.identity==='north-landing');
+ const landings=board.tiles.filter(t=>t.identity==='south-landing');
+ for(const pier of piers)for(const landing of landings){
+  const boat=certifiedBoat(board,pier,landing,network);if(boat)list.push(boat);
+ }
  for(let i=0;i<centers.length;i++)for(let j=i+1;j<centers.length;j++){
   const stroll=teahouseStroll(board,centers[i],centers[j],network);if(stroll)list.push(stroll);
  }
@@ -150,14 +199,23 @@ function production(session,action){
    a.touchedByPlacement=!!placed(tile);
   }else if(a.type==='leisurely-stroll'){
    a.touchedByPlacement=!!last&&a.witness.route.includes(last.x+','+last.y);
+  }else if(a.type==='tea-stall'){
+   const t=board.tiles.find(t=>t.cardId===a.witness.cardId);
+   a.touchedByPlacement=!!t&&!!last&&Math.abs(t.x-last.x)+Math.abs(t.y-last.y)<=1;
+  }else if(a.type==='garden-visit'){
+   a.touchedByPlacement=!!last&&[a.witness.landCardId,a.witness.streetCardId].includes(last.cardId);
+  }else if(a.type==='canal-excursion'){
+   a.touchedByPlacement=!!last&&a.witness.route.includes(last.x+','+last.y);
   }else{
    a.touchedByPlacement=!!last&&[a.witness.landCardId,a.witness.streetCardId].includes(last.cardId);
   }
  }
  return {
   eligible:list.filter(a=>a.touchedByPlacement),
-  completed:list.filter(a=>a.type!=='morning-tea'||a.facts.fullRing),
-  incomplete:board.history.length===board.deck.length?list.filter(a=>a.type==='morning-tea'&&!a.facts.fullRing&&session.base.claims.some(c=>c.activityId===a.id)):[]
+  completed:list.filter(a=>a.type==='morning-tea'?a.facts.fullRing:a.type==='tea-stall'?a.facts.fourNeighbors:true),
+  incomplete:board.history.length===board.deck.length?list.filter(a=>
+    (a.type==='morning-tea'&&!a.facts.fullRing||a.type==='tea-stall'&&!a.facts.fourNeighbors)&&
+    session.base.claims.some(c=>c.activityId===a.id)):[]
  };
 }
 function strictFacts(type,f){
@@ -208,6 +266,32 @@ function evidence(activity,board){
  const result=strictFacts(activity.type,activity.facts);
  // Source must explicitly certify geometry; production generates no such proofs.
  requireThat(activity.verified===true&&activity.witness&&activity.witness.audited===true&&activity.witness.boardSize===board.tiles.length,'Unverified geometry witness');
+ if(activity.witness.proof==='painted-tea-stall-v1'){
+  const t=board.tiles.find(t=>t.cardId===activity.witness.cardId);
+  const expected=t?certifiedStall(board,t):null;
+  requireThat(expected&&activity.type===expected.type&&
+   JSON.stringify(expected.facts)===JSON.stringify(activity.facts)&&
+   JSON.stringify(expected.witness)===JSON.stringify(activity.witness)&&
+   JSON.stringify(expected.members)===JSON.stringify(activity.members),'Invalid painted stall proof');
+ }
+ if(activity.witness.proof==='real-fenced-garden-v1'){
+  const land=board.tiles.find(t=>t.cardId===activity.witness.landCardId);
+  const road=board.tiles.find(t=>t.cardId===activity.witness.streetCardId);
+  const p=Final.garden(land,road),expected=p?certifiedGarden(board,p):null;
+  requireThat(expected&&activity.type===expected.type&&
+   JSON.stringify(expected.facts)===JSON.stringify(activity.facts)&&
+   JSON.stringify(expected.witness)===JSON.stringify(activity.witness)&&
+   JSON.stringify(expected.members)===JSON.stringify(activity.members),'Invalid garden fence proof');
+ }
+ if(activity.witness.proof==='pier-to-landing-v1'){
+  const pier=board.tiles.find(t=>t.cardId===activity.witness.pierCardId);
+  const land=board.tiles.find(t=>t.cardId===activity.witness.landingCardId);
+  const expected=pier&&land?certifiedBoat(board,pier,land,graph(board.tiles)):null;
+  requireThat(expected&&activity.type===expected.type&&
+   JSON.stringify(expected.facts)===JSON.stringify(activity.facts)&&
+   JSON.stringify(expected.witness)===JSON.stringify(activity.witness)&&
+   JSON.stringify(expected.members)===JSON.stringify(activity.members),'Invalid canal pier route proof');
+ }
  if(['courtyard-gate-to-street-v1','pavilion-garden-to-street-v1'].includes(activity.witness.proof)){
   const land=board.tiles.find(t=>t.cardId===activity.witness.landCardId);
   const street=board.tiles.find(t=>t.cardId===activity.witness.streetCardId);
