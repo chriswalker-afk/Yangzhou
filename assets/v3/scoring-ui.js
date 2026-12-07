@@ -47,7 +47,7 @@ function refresh(){if(!s)return;const actor=S.actor(s),card=S.card(s),placing=s.
  $('scoreSummary').textContent='Verified score ledger · '+s.events.length+' resolutions · '+Object.values(s.scores).reduce((a,b)=>a+b,0)+' awarded points';
  $('token').replaceChildren(...actor.tokens.filter(t=>t.activityId).map(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' · '+t.activityId;return o;}));
  $('token').disabled=s.base.phase!=='claim'||!$('token').options.length;
- $('commands').textContent=s.base.commands.length+' validated commands · '+s.base.claims.length+' visitors committed · no scoring yet';
+ $('commands').textContent=s.base.commands.length+' validated commands · '+s.base.claims.length+' visitors committed · certified scores only';
  draw();
 }
 function command(type,extra={}){if(!s)return;try{s=S.advance(s,{type,playerId:S.actor(s).id,...extra});try{localStorage.setItem(S.KEY,S.serialise(s));}catch(_){}refresh();info(s.base.finished?'Deck exhausted. Only certified activities can earn points; see verified score ledger.':'Action recorded.');}catch(e){info(e.message,true);}}
