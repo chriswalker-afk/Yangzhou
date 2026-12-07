@@ -57,6 +57,9 @@ function resolveCompleted(s,source){
  const ordered=[...v.completed].sort((a,b)=>a.id.localeCompare(b.id));
  for(const a of ordered){
   if(a.members.some(m=>s.scoredMembers.includes(m)))continue;
+  // Never consume an unclaimed finished activity; the placing player still
+  // has the right to claim it during their real claim phase.
+  if(!s.base.claims.some(c=>a.members.includes(c.activityId)))continue;
   scoreEvent(s,a,'complete');
  }
 }
