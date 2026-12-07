@@ -116,9 +116,24 @@ function inventory(manifests){
   add({id:a.id,path:'assets/v3/enclosures/'+a.filename,sha256:a.sha256,bytes:a.bytes,
    pixels:[a.width,a.height],layer:'archived-enclosure',certification:'retired-from-active-renderer',
    productionApproved:false,sourceMasterInRepo:false,manifest:MANIFESTS.enclosures,active:false});
+ // Manifested previous grass edition is kept for provenance, never the
+ // current world-aligned gameplay texture.
+ const grassV1=manifests.materials.materials.find(a=>a.id==='grass')?.previousVersion;
+ if(grassV1)add({id:'grass-01-archived',path:'assets/v3/materials/grass-01-lossless.webp',
+  sha256:grassV1.sha256,bytes:grassV1.bytes,pixels:[1254,1254],
+  layer:'archived-material',certification:'superseded-material',
+  productionApproved:false,sourceMasterInRepo:false,
+  manifest:MANIFESTS.materials,active:false});
+ // Exact committed checksum comes from the full ART-A source-tree audit.
+ // The retired side-facing gateway has NO current original-art certificate.
+ add({id:'side-facing-moon-gate-retired',path:'assets/v3/large/side-facing-moon-gate-01.webp',
+  sha256:'c8426580ee3d0ac8cf14fc6837be754853007205f08c46b19f07f634e3fa72bb',
+  bytes:872318,pixels:null,layer:'retired-large',
+  certification:'unmanifested-retired',productionApproved:false,
+  sourceMasterInRepo:false,manifest:null,active:false});
  const byId=Object.fromEntries(records.map(a=>[a.id,a]));
  return {records,byId,counts:{
-  total:records.length,active:records.filter(r=>r.active).length,
+  total:records.length,manifestRecords:records.filter(r=>r.manifest).length,active:records.filter(r=>r.active).length,
   v3Certified:records.filter(r=>r.certification==='v3-certified-use').length,
   candidates:records.filter(r=>r.active&&r.certification!=='v3-certified-use').length,
   productionApproved:records.filter(r=>r.productionApproved).length,
