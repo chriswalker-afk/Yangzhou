@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const A=require('../assets/v3/activity-engine.js'),C=require('../assets/v3/tile-catalogue.js'),D=require('../assets/v3/deck-model.js');
-const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,1);
+const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,2);
 assert(result.unverified.some(f=>f.reason==='street-access-pending'));
 assert(result.unverified.some(f=>f.reason==='not-enclosed'));
 assert.deepEqual(A.production(),{eligible:[],completed:[],incomplete:[]});
@@ -41,6 +41,22 @@ const settled=A.production({base:{deck:completeBoard,lastPlacement:{x:1,y:1},cla
 assert.equal(settled.completed.length,1);
 assert.equal(settled.completed[0].facts.fullRing,true);
 assert.equal(A.evidence(settled.completed[0],completeBoard).points,10);
+// Two different certified teahouses connected by three genuinely walkable
+// street tiles form one eligible (and complete) stroll; no canal mode transfer.
+const t2=C.tile({id:'tea-production-2',identity:'tea-street',seed:43},2,0,teaRotation);
+const middle=C.tile({id:'street-link',identity:'quiet-street',seed:53},1,0,streetRotation);
+const walkBoard={tiles:[t,middle,t2],history:[],deck:Array(72)};
+const walkGraph=A.graph(walkBoard.tiles);
+assert.equal(A.shortest(walkGraph,'S','0,0','2,0').length,3);
+const offered=A.production({base:{deck:walkBoard,lastPlacement:{x:2,y:0},claims:[]}});
+const walk=offered.completed.find(a=>a.type==='leisurely-stroll');
+assert(walk&&walk.touchedByPlacement);
+assert.equal(walk.facts.distinctPathTiles,3);
+assert.equal(A.evidence(walk,walkBoard).points,7);
+assert.equal(offered.eligible.filter(a=>a.type==='leisurely-stroll').length,1);
+assert.throws(()=>A.evidence({...walk,witness:{...walk.witness,route:['0,0','2,0']}},walkBoard),/Invalid walking route witness/);
+const isolated=A.production({base:{deck:{...walkBoard,tiles:[t,t2]},lastPlacement:{x:2,y:0},claims:[]}});
+assert.equal(isolated.completed.filter(a=>a.type==='leisurely-stroll').length,0);
 const noFootpath={...t,identity:'shop-street'};
 assert.equal(Tea.pathway(noFootpath),null);
 
@@ -86,4 +102,4 @@ const witness={id:'garden:a',type:'garden-visit',members:['garden:a'],facts,veri
 assert.equal(A.evidence(witness,s).points,1);
 assert.throws(()=>A.evidence({...witness,witness:{audited:false,boardSize:s.tiles.length}},s));
 assert.throws(()=>A.evidence({...witness,witness:{audited:true,boardSize:1}},s));
-console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 1 certified painted teahouse activity');
+console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 2 certified painted-access activities');
