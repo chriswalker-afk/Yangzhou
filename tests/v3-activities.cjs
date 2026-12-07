@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const A=require('../assets/v3/activity-engine.js'),C=require('../assets/v3/tile-catalogue.js'),D=require('../assets/v3/deck-model.js');
-const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,2);
+const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,4);
 assert(result.unverified.some(f=>f.reason==='street-access-pending'));
 assert(result.unverified.some(f=>f.reason==='not-enclosed'));
 assert.deepEqual(A.production(),{eligible:[],completed:[],incomplete:[]});
@@ -57,6 +57,31 @@ assert.equal(offered.eligible.filter(a=>a.type==='leisurely-stroll').length,1);
 assert.throws(()=>A.evidence({...walk,witness:{...walk.witness,route:['0,0','2,0']}},walkBoard),/Invalid walking route witness/);
 const isolated=A.production({base:{deck:{...walkBoard,tiles:[t,t2]},lastPlacement:{x:2,y:0},claims:[]}});
 assert.equal(isolated.completed.filter(a=>a.type==='leisurely-stroll').length,0);
+// A genuine walled courtyard has a 30-unit moon-gate cut-out and a valid
+// existing ground/threshold. Its 12-unit outside footpath must meet a real
+// south-neighbouring 28-unit paved street via explicitly painted L/L access.
+const Landmark=require('../assets/v3/landmark-access.js');
+for(const [identity,activityType,score] of [
+ ['courtyard-hall','courtyard-gathering',2],
+ ['pavilion-garden','scenic-visit',8]
+]){
+ const land=C.tile({id:identity+'-proof',identity,seed:77},0,0,C.rotations(identity)[0]);
+ const street=C.tile({id:identity+'-road',identity:'quiet-street',seed:78},0,1,streetRotation);
+ const link=Landmark.verify(land,street);
+ assert(link&&link.width===12,identity+' cannot reach real street');
+ assert.equal(link.street.to,96);assert.equal(link.land.to,220);
+ const validBoard={tiles:[land,street],history:[],deck:Array(72)};
+ const response=A.production({base:{deck:validBoard,lastPlacement:{cardId:street.cardId,x:0,y:1},claims:[]}});
+ const target=response.eligible.find(a=>a.type===activityType);
+ assert(target&&target.touchedByPlacement,identity+' cannot be genuinely claimed');
+ assert(response.completed.some(a=>a.id===target.id));
+ assert.equal(A.evidence(target,validBoard).points,score);
+ assert.throws(()=>A.evidence({...target,witness:{...target.witness,streetCardId:'forged'}},validBoard),/Invalid landmark access witness/);
+ const withoutStreet=A.production({base:{deck:{...validBoard,tiles:[land]},lastPlacement:{cardId:land.cardId,x:0,y:0},claims:[]}});
+ assert(!withoutStreet.completed.some(a=>a.type===activityType));
+ const wrongStreet=C.tile({id:'shop-wrong',identity:'shop-street',seed:78},0,1,C.rotations('shop-street')[0]);
+ assert.equal(Landmark.verify(land,wrongStreet),null);
+}
 const noFootpath={...t,identity:'shop-street'};
 assert.equal(Tea.pathway(noFootpath),null);
 
@@ -102,4 +127,4 @@ const witness={id:'garden:a',type:'garden-visit',members:['garden:a'],facts,veri
 assert.equal(A.evidence(witness,s).points,1);
 assert.throws(()=>A.evidence({...witness,witness:{audited:false,boardSize:s.tiles.length}},s));
 assert.throws(()=>A.evidence({...witness,witness:{audited:true,boardSize:1}},s));
-console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 2 certified painted-access activities');
+console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 4 certified painted-access activities');
