@@ -74,7 +74,7 @@ jobs:
           python3 - <<'PY'
           import json,pathlib,hashlib,struct
           n=0
-          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',14)):
+          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19)):
               base=pathlib.Path('artifacts/v3')/stage
               files=list(base.rglob('manifest.json'))
               if stage=='art-a':
@@ -90,7 +90,7 @@ jobs:
                   w,h=struct.unpack('>II',b[16:24])
                   assert (w,h)==tuple(map(int,'${{ matrix.viewport }}'.split('x'))),(row['path'],(w,h))
                   n+=1
-          assert n==80,n
+          assert n==85,n
           print('ART-A SHA-256 VERIFIED',n,'original PNGs per viewport; preserved 66 PR61–64, added 14 genuine atlas/review files')
           PY
       - uses: actions/upload-artifact@v4
