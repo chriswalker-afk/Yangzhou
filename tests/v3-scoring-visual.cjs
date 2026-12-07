@@ -20,7 +20,11 @@ const dir=path.join('artifacts/v3/pr64',width+'x'+height);fs.mkdirSync(dir,{recu
   await page.click('#draw');await snap('draw-'+n);
   if(await page.locator('#positions option').count()<2)throw Error('No legal position');
   await page.selectOption('#positions',{index:1});await page.click('#place');await painted();await snap('claim-'+n);
-  if(!await page.locator('#claimInfo').isVisible()||!await page.locator('#claim').isDisabled())throw Error('Invalid unsupported activity claim state');
+  if(!await page.locator('#claimInfo').isVisible())throw Error('Missing claim-phase explanation');
+  const initialClaims=await page.evaluate(()=>window.YangzhouV3ScoringSession.eligibility(window.YangzhouV3ScoringUI.state()));
+  const enabled=await page.locator('#claim').isEnabled();
+  if(enabled!==!!initialClaims.length||initialClaims.some(a=>!a.verified||!a.witness.audited))
+   throw Error('Unverified or missing physical activity in claim phase');
   const st=await page.evaluate(()=>window.YangzhouV3ScoringUI.state());
   if(st.events.length||Object.values(st.scores).some(x=>x!==0))throw Error('Fabricated production score');
   await page.click('#pass');await page.click('#end');await snap('handoff-'+n);
