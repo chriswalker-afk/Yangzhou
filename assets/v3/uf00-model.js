@@ -17,6 +17,7 @@ const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.values(o
 const A=(id,x,y)=>({id,x,y});
 const R=(x,y,w,h)=>({x,y,w,h});
 const parcel=(id,name,box,paving,paths,strict,trial,reason,fine)=>({id,name,box,paving,
+ beds: id==='NW'?[R(4,4,87,16),R(4,81,25,10),R(69,81,22,10)]:id==='NE'?[R(129,4,87,18),R(129,81,25,10),R(194,81,22,10)]:id==='SW'?[R(4,200,87,16),R(4,129,25,10),R(69,129,22,10)]:[R(129,198,87,18),R(129,129,25,10),R(194,129,22,10)],
  wall:{id:'uf00-'+id,hall:null,paths:paths.map((points,i)=>({id:id+'-'+i,points})),openings:[]},
  strict,trial,reason,fine});
 const PLOTS=freeze([
@@ -116,8 +117,8 @@ function audit(){
    trialPlots:trial.plots.filter(p=>p.art.id===id).map(p=>({plot:p.id,contextual:p.contextual})),
    originalContext:L.category(id)};
  });
- const land=4*96*96,paving=PLOTS.flatMap(p=>p.paving).reduce((s,r)=>s+r.w*r.h,0);
- return {size:220,streetWidth:28,canalWidth:88,land,paving,
+ const land=4*96*96,grossPaving=PLOTS.flatMap(p=>p.paving).reduce((s,r)=>s+r.w*r.h,0),beds=PLOTS.flatMap(p=>p.beds).reduce((s,r)=>s+r.w*r.h,0),paving=grossPaving-beds;
+ return {size:220,streetWidth:28,canalWidth:88,land,paving,grossPaving,beds,
   plannedPavingFraction:paving/land,strict:strict.plots.map(p=>({plot:p.id,art:p.art,contextual:p.contextual,details:p.details})),
   trial:trial.plots.map(p=>({plot:p.id,art:p.art,contextual:p.contextual,details:p.details,reason:p.reason})),
   assets,district:district().map(t=>({id:t.identity,x:t.x,y:t.y,rotation:t.rotation,signature:t.edges.join('')})),
