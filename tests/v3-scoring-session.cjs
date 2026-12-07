@@ -77,4 +77,31 @@ for(const n of [2,3,4])for(let seed=10;seed<12;seed++){
  assert.deepEqual(X.restore(X.serialise(t)),t);
  games++;
 }
+// A genuinely unresolved synthetic claim scores only floor(half) when
+// its minimum proof survives to deck exhaustion; the owner receives the token.
+function incompleteFixture(st,action){
+ const size=st.base.deck.tiles.length;
+ const eligible=size===2?[garden('garden:incomplete',['garden:incomplete'],size,false,3)]:[];
+ const incomplete=st.base.finished?[{...garden('garden:incomplete',['garden:incomplete'],size,false,3),facts:{gardenTiles:3,pavilionsOrPonds:1,connectedGarden:true,closedPerimeter:false}}]:[];
+ return {eligible,completed:[],incomplete};
+}
+let inc=X.setup({names:['Jade','Willow'],seed:77});
+inc=place(inc,incompleteFixture);
+inc=act(inc,'claim',{activityId:'garden:incomplete',tokenId:'p1-v1'},incompleteFixture);
+inc=act(inc,'end',{},incompleteFixture);
+while(!inc.base.finished){
+ if(inc.base.phase==='draw')inc=act(inc,'draw',{},incompleteFixture);
+ if(inc.base.phase==='place'){
+  const choices=D.options(inc.base.deck);
+  if(!choices.length){inc=act(inc,'discard',{},incompleteFixture);continue;}
+  const q=choices[0];if(q.rotation!==inc.base.rotation)inc=act(inc,'rotate',{rotation:q.rotation},incompleteFixture);
+  inc=act(inc,'select',{x:q.x,y:q.y},incompleteFixture);inc=act(inc,'place',{},incompleteFixture);
+ }
+ if(inc.base.phase==='claim')inc=act(inc,'pass',{},incompleteFixture);
+ if(inc.base.phase==='end')inc=act(inc,'end',{},incompleteFixture);
+}
+assert.equal(inc.scores.p1,5);assert.equal(inc.scores.p2,0);
+assert.equal(inc.base.claims.length,0);assert.equal(inc.base.players[0].tokens[0].activityId,null);
+assert.equal(inc.events.length,1);assert.equal(inc.events[0].kind,'incomplete');
+assert.deepEqual(X.restore(X.serialise(inc),incompleteFixture),inc);
 console.log('PR64 scored replay PASS',games,'full 2-4 player games, cooperative merge, 22 points awarded in audited synthetic fixture only');
