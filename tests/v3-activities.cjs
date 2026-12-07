@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const A=require('../assets/v3/activity-engine.js'),C=require('../assets/v3/tile-catalogue.js'),D=require('../assets/v3/deck-model.js');
-const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,1);
+const Geometry=require('../assets/v3/base-geometry.js');console.log('TEA PATH DIAGNOSTIC',JSON.stringify({rotations:C.rotations('tea-street'),recipe:C.recipe('tea-street',C.rotations('tea-street')[0]).art,geometry:Geometry.compile(C.recipe('tea-street',C.rotations('tea-street')[0]).signature.split('')).paths}));const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,1);
 assert(result.unverified.some(f=>f.reason==='street-access-pending'));
 assert(result.unverified.some(f=>f.reason==='not-enclosed'));
 assert.deepEqual(A.production(),{eligible:[],completed:[],incomplete:[]});
