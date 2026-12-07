@@ -1,0 +1,88 @@
+name: PR64 verified scoring and inherited visual acceptance
+on:
+  push:
+    branches: ['plan/pr64-verified-activities-scoring']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  maths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: New strict graph and scored replay tests
+        run: |
+          node --check assets/v3/activity-engine.js
+          node --check assets/v3/scoring-session.js
+          node --check assets/v3/scoring-ui.js
+          node --check tests/v3-scoring-visual.cjs
+          node tests/v3-activities.cjs
+          node tests/v3-final-access.cjs
+          node tests/v3-scoring-session.cjs
+      - name: Preserve original session, deck and mathematical corpus
+        run: |
+          node tests/v3-session.cjs
+          node tests/v3-deck.cjs
+          node tests/v3-deck-balance.cjs
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1024x768','768x1024','844x390','390x844']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Inherited PR61, PR62, PR63 and new PR64 browser journeys
+        env:
+          PR61_VIEWPORT: ${{ matrix.viewport }}
+          PR62_VIEWPORT: ${{ matrix.viewport }}
+          PR63_VIEWPORT: ${{ matrix.viewport }}
+          PR64_VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/pr64-http.log 2>&1 &
+          sleep 2
+          node tests/v3-sandbox-visual.cjs
+          node tests/v3-deck-visual.cjs
+          node tests/v3-session-visual.cjs
+          node tests/v3-scoring-visual.cjs
+      - name: Verify all 66 PNG bytes and original screenshot manifests
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,struct
+          total=0
+          for stage,n in (('pr61',4),('pr62',7),('pr63',18),('pr64',37)):
+              base=pathlib.Path('artifacts/v3')/stage
+              manifests=list(base.rglob('manifest.json'))
+              assert len(manifests)==1,(stage,manifests)
+              rows=json.loads(manifests[0].read_text())
+              assert len(rows)==n,(stage,len(rows))
+              for item in rows:
+                  b=pathlib.Path(item['path']).read_bytes()
+                  assert len(b)==item['bytes']
+                  assert hashlib.sha256(b).hexdigest()==item['sha256']
+                  assert b[:8]==b'\x89PNG\r\n\x1a\n'
+                  w,h=struct.unpack('>II',b[16:24])
+                  assert w>0 and h>0,(stage,w,h)
+                  total+=1
+          assert total==66,total
+          print('All 66 original screenshot files verified',total)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr64-all-original-${{ matrix.viewport }}
+          path: artifacts/v3/
+          retention-days: 14

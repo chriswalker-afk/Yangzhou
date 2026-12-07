@@ -1,4 +1,6 @@
-> **PR63 experimental local 2–4-player hot-seat mode (draft):** [Local game](session-v3.html) · [PR63 scope](docs/PR63.md). Separate versioned replay-validated session save, individual visitor ownership and explicit turn phases. **No verified activity claims or scoring yet; do not mistake this for PR64 gameplay.**
+> **PR64 audited scored local game:** [Explore the scored local session](scoring-v3.html) · [Implementation limits and acceptance](docs/PR64.md). Seven formulas, graph components, replay-derived scoring ledger and synthetic-fixture merge tests are implemented. **All seven activity types now use board-derived, painted and geometry-audited real access, including the actual tea-and-pastry stall, gated enclosed willow garden, and distinct pier-to-landing water excursion. Original artwork binaries, prior modes and saves remain unchanged.** The PR63 local game and earlier modes remain separately available and unchanged.
+
+> **PR63 local 2–4-player hot-seat mode (merged):** [Local game](session-v3.html) · [PR63 scope](docs/PR63.md). Separate versioned replay-validated session save, individual visitor ownership and explicit turn phases. **No verified activity claims or scoring yet; do not mistake this for PR64 gameplay.**
 
 # Yangzhou · A Living Scroll
 
