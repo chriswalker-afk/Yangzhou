@@ -32,9 +32,26 @@ assert(f.tiles.some(t=>Final.dock(t)?.kind==='pier'));
 assert(f.tiles.some(t=>Final.dock(t)?.kind==='destination'));
 const all=C.list.flatMap(x=>C.rotations(x.id).map(r=>C.tile({id:'dry-run-'+x.id+'-'+r,identity:x.id,seed:703+r},0,0,r)));
 assert.equal(all.length,30);
+// Only woodland CANOPIES may overlap solid understorey visually. Their
+// genuine rooted footprint and all PR64 garden gate/path geometry stay clear.
+assert(B.shadedUnderstorey({id:'willow-tree-01',x:110,y:109},
+ {id:'garden-rockery-01',x:140,y:72}));
+assert(!B.shadedUnderstorey({id:'willow-tree-01',x:110,y:109},
+ {id:'garden-rockery-01',x:110,y:109}));
+assert(!B.shadedUnderstorey({id:'willow-tree-01',x:110,y:109},
+ {id:'courtyard-hall-01',x:140,y:72}));
 let fineGains=0,largeGains=0,added=0,missing=0;const tested=[];
 for(const t of [...f.grid,...all]){
  const o=C.compose(t),v=B.compose(t,o);
+ if(t.identity==='willow-grove'&&f.grid.includes(t))
+  assert(v.art.length>=2,'Fenced woodland must have actual painted understorey, not a solitary tree');
+ if(t.identity==='rock-garden'&&f.grid.includes(t))
+  assert(v.art.some(p=>p.id==='courtyard-wing-01'),'Rock garden missing authored source-painted garden wing');
+ for(const p of v.art.slice(o.art.length))for(const q of v.art.filter(x=>x!==p)){
+  const a=L.definition(p.id),b=L.definition(q.id);
+  const overlap=Math.abs(p.x-q.x)<(a.width+b.width)/2+6&&Math.abs(p.y-q.y)<(a.height+b.height)/2+6;
+  if(overlap)assert(B.shadedUnderstorey(p,q),'Disallowed building/trunk/artwork collision '+t.identity+': '+p.id+' / '+q.id);
+ }
  same(v.tile.edges,o.tile.edges);same(v.features,o.features);same(v.routes,o.routes);
  assert.strictEqual(v.model,o.model);assert.strictEqual(v.audit,o.audit);
  same(v.art.slice(0,o.art.length),o.art);same(v.details.slice(0,o.details.length),o.details);
@@ -53,8 +70,8 @@ for(const t of [...f.grid,...all]){
 const full=B.metrics(f.grid);
 assert(full.finished>full.baseline,'ART-B has not actually added any original-painted architecture or vegetation');
 assert(full.fineAfter>full.fineBefore,'ART-B has not actually placed authentic fine assets');
-assert(full.finished-full.baseline>=7,'ART-B connected scene still sparse in original large sprite artwork');
-assert(full.fineAfter-full.fineBefore>=24,'ART-B connected scene lacks designed fine-detail richness');
+assert(full.finished-full.baseline >=32,'ART-B refined connected scene still sparse in original large sprite artwork');
+assert(full.fineAfter-full.fineBefore >=70,'ART-B refined connected scene lacks designed fine-detail richness');
 assert(B.RECIPES['stone-bridge'].large.length===0,'Do not put a second bridge or pavilion over real water');
 assert.equal(D.initial(20261207).deck.length,72);
 // PR64 source catalogue and scoring rules remain the only possible activity
