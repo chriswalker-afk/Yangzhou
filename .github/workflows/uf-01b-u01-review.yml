@@ -1,0 +1,138 @@
+name: UF-01B approved residence and inherited acceptance
+on:
+  push:
+    branches: ['feat/uf-01b-u01-review']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  maths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protect exact baseline and original implementation files
+        run: |
+          git diff --name-status 649b87790f26d0ad7663c0b1fd98bd787991a2e3 HEAD
+          python3 - <<'PY'
+          import subprocess
+          rows=subprocess.check_output(['git','diff','--name-status','649b87790f26d0ad7663c0b1fd98bd787991a2e3','HEAD'],text=True).splitlines()
+          allowed={"uf-01b-v3.html","assets/v3/uf01b-model.js","assets/v3/uf01b-ui.js","assets/v3/urban-fabric/u01-provenance.json","tests/v3-uf01b.cjs","tests/v3-uf01b-visual.cjs","docs/UF-01B-U01-REVIEW.md",".github/workflows/uf-01b-u01-review.yml","assets/v3/urban-fabric/sources/u01-north-residence-original.png","assets/v3/urban-fabric/u01-north-residence.webp"}
+          for row in rows:
+              status,name=row.split('\t',1)
+              assert status=='A' and name in allowed,row
+          assert set(row.split('\t',1)[1] for row in rows) >= {"uf-01b-v3.html","assets/v3/uf01b-model.js","assets/v3/uf01b-ui.js","assets/v3/urban-fabric/u01-provenance.json","tests/v3-uf01b.cjs","tests/v3-uf01b-visual.cjs","docs/UF-01B-U01-REVIEW.md",".github/workflows/uf-01b-u01-review.yml"}
+          PY
+      - name: UF-00 and inherited ART-B source-integrity and actual legal-placement tests
+        run: |
+          node --check assets/v3/art-b-scene-recipes.js
+          node --check assets/v3/art-b-review-bridge.js
+          node --check assets/v3/art-b-scoring-ui.js
+          node --check assets/v3/art-b-ui.js
+          node --check tests/v3-art-b.cjs
+          node --check tests/v3-art-b-visual.cjs
+          node tests/v3-art-atlas.cjs
+          node tests/v3-art-b.cjs
+          node --check assets/v3/uf00-model.js
+          node --check assets/v3/uf00-ui.js
+          node --check tests/v3-uf00.cjs
+          node --check tests/v3-uf00-visual.cjs
+          node tests/v3-uf00.cjs
+          node --check assets/v3/uf01b-model.js
+          node --check assets/v3/uf01b-ui.js
+          node --check tests/v3-uf01b-visual.cjs
+          node tests/v3-uf01b.cjs --geometry-only
+      - name: Preserve PR61–PR64 1200 seeded deck simulations and exact scoring
+        run: |
+          node tests/v3-session.cjs
+          node tests/v3-deck.cjs
+          node tests/v3-deck-balance.cjs
+          node tests/v3-activities.cjs
+          node tests/v3-final-access.cjs
+          node tests/v3-scoring-session.cjs
+      - name: Required approved image bytes (no substitute)
+        run: node tests/v3-uf01b.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uf-01b-source-reuse-gap-and-original-provenance
+          path: |
+            artifacts/v3/art-a/
+            artifacts/v3/art-b/
+            artifacts/v3/uf-00/
+          retention-days: 30
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1024x768','768x1024','844x390','390x844']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser and original painted renderer dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Original UF-00 review and all inherited PR61–PR64 ART-A ART-B journeys
+        env:
+          PR61_VIEWPORT: ${{ matrix.viewport }}
+          PR62_VIEWPORT: ${{ matrix.viewport }}
+          PR63_VIEWPORT: ${{ matrix.viewport }}
+          PR64_VIEWPORT: ${{ matrix.viewport }}
+          ARTA_VIEWPORT: ${{ matrix.viewport }}
+          ARTB_VIEWPORT: ${{ matrix.viewport }}
+          UF00_VIEWPORT: ${{ matrix.viewport }}
+          UF01B_VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/uf00-http.log 2>&1 &
+          sleep 2
+          node tests/v3-uf00-visual.cjs
+          node tests/v3-sandbox-visual.cjs
+          node tests/v3-deck-visual.cjs
+          node tests/v3-session-visual.cjs
+          node tests/v3-scoring-visual.cjs
+          node tests/v3-art-atlas-visual.cjs
+          node tests/v3-art-b-visual.cjs
+          node tests/v3-uf01b-visual.cjs
+      - name: Check all 132 original viewport PNGs and SHA256 manifests
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib,struct
+          n=0
+          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19),('art-b',27),('uf-00',14),('uf-01b',6)):
+              base=pathlib.Path('artifacts/v3')/stage
+              files=list(base.rglob('manifest.json'))
+              if stage in ('art-a','art-b','uf-00','uf-01b'):
+                  files=[x for x in files if x.parent.name=='${{ matrix.viewport }}']
+              assert len(files)==1,(stage,files)
+              data=json.loads(files[0].read_text())
+              assert len(data)==count,(stage,len(data))
+              for row in data:
+                  raw=pathlib.Path(row['path']).read_bytes()
+                  assert raw[:8]==b'\x89PNG\r\n\x1a\n',row['path']
+                  assert len(raw)==row['bytes'],row['path']
+                  assert hashlib.sha256(raw).hexdigest()==row['sha256'],row['path']
+                  w,h=struct.unpack('>II',raw[16:24])
+                  assert (w,h)==tuple(map(int,'${{ matrix.viewport }}'.split('x'))),(row['path'],(w,h))
+                  n+=1
+          assert n==132,n
+          print('UF-01B ORIGINAL PNG ACCEPTED',n,'per viewport; 126 inherited +6 UF-01B, 660 total across five viewports')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uf-01b-original-painted-review-${{ matrix.viewport }}
+          path: artifacts/v3/
+          retention-days: 30
