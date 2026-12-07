@@ -64,7 +64,8 @@ for(const n of [2,3,4])for(let seed=10;seed<12;seed++){
    t=act(t,'select',{x:p.x,y:p.y});t=act(t,'place');
   }
   if(t.base.phase==='claim'){
-   assert.deepEqual(X.eligibility(t),[]);
+   assert(X.eligibility(t).every(a=>a.type==='morning-tea'&&a.witness.proof==='tea-to-street-v1'));
+
    assert.throws(()=>act(t,'claim',{activityId:'fake',tokenId:X.actor(t).id+'-v1'}));
    t=act(t,'pass');
   }
@@ -104,4 +105,24 @@ assert.equal(inc.scores.p1,5);assert.equal(inc.scores.p2,0);
 assert.equal(inc.base.claims.length,0);assert.equal(inc.base.players[0].tokens[0].activityId,null);
 assert.equal(inc.events.length,1);assert.equal(inc.events[0].kind,'incomplete');
 assert.deepEqual(X.restore(X.serialise(inc),incompleteFixture),inc);
+
+// First real teahouse turn: PR64 certifies the rendered frontage-to-street
+// connector from the original sprite geometry, without a fixture authority.
+const teaSeed=Array.from({length:2000},(_,i)=>i).find(seed=>D.current(D.initial(seed)).identity==='tea-street');
+assert(Number.isInteger(teaSeed),'Cannot find deterministic teahouse opening seed');
+let actual=X.setup({names:['Jade','Willow'],seed:teaSeed});
+actual=act(actual,'draw');
+const option=D.options(actual.base.deck)[0];
+assert(option,'Teahouse tile is placeable');
+if(option.rotation!==actual.base.rotation)actual=act(actual,'rotate',{rotation:option.rotation});
+actual=act(actual,'select',{x:option.x,y:option.y});
+actual=act(actual,'place');
+const available=X.eligibility(actual);
+assert.equal(available.length,1);assert.equal(available[0].type,'morning-tea');
+actual=act(actual,'claim',{activityId:available[0].id,tokenId:'p1-v1'});
+assert.equal(actual.base.players[0].tokens[0].activityId,available[0].id);
+assert.equal(actual.scores.p1,0);
+assert.deepEqual(X.restore(X.serialise(actual)),actual);
+assert.throws(()=>act(actual,'claim',{activityId:available[0].id,tokenId:'p2-v1'}));
+
 console.log('PR64 scored replay PASS',games,'full 2-4 player games, cooperative merge, 22 points awarded in audited synthetic fixture only');
