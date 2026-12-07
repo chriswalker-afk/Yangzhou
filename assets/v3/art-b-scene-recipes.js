@@ -44,7 +44,8 @@ const RECIPES=freeze({
  'rock-garden':{theme:'A studied rockery anchored by bamboo, shade trees and pebbles',large:[
   PNT('bamboo-grove-01',[48,40],[48,178]),
   PNT('willow-tree-01',[174,176],[175,45]),
-  PNT('garden-rockery-02',[164,45],[163,48])],
+  PNT('garden-rockery-02',[164,45],[163,48]),
+  PNT('courtyard-wing-01',[174,92],[176,87])],
   fine:[PNT('moss-clump-03',[84,161]),PNT('small-stones-01',[147,169]),
    PNT('wildflower-cluster-02',[167,65]),PNT('small-pebbles-01',[95,181]),
    PNT('moss-clump-02',[57,181]),PNT('fallen-willow-leaves-02',[176,184]),
@@ -223,12 +224,29 @@ function inPaintedPath(t,p,padding=5){
  if(t.identity==='south-landing'&&corridor(98,140,122,169))return true;
  return false;
 }
+// Artist-reviewed understorey exception: a trunk-rooted willow can shade
+// rockwork or bamboo without moving its solid trunk or blocking a gate.
+// The IMAGE envelopes may overlap, the PHYSICAL rooted footprint must not.
+// This exception is NOT available for buildings, shops, props, paths or walls.
+function shadedUnderstorey(a,b){
+ const tree=a.id==='willow-tree-01'?a:b.id==='willow-tree-01'?b:null;
+ if(!tree)return false;
+ const item=tree===a?b:a;
+ if(!['garden-rockery-01','garden-rockery-02','bamboo-grove-01'].includes(item.id))return false;
+ const spec=L.definition(item.id),root=L.definition(tree.id);
+ if(!spec||!root||root.collision!=='trunk'||root.trunkRadius!==7)return false;
+ const left=item.x-spec.width/2,right=item.x+spec.width/2,
+   top=item.y-spec.height/2,bottom=item.y+spec.height/2;
+ const dx=Math.max(left-tree.x,0,tree.x-right),dy=Math.max(top-tree.y,0,tree.y-bottom);
+ return Math.hypot(dx,dy)>root.trunkRadius+1;
+}
 function clear(e,p,other,margin=4){
  const [w,h]=bounds(p);
  return other.every(q=>{
   if((p.id==='courtyard-entrance-step-01'&&q.id==='courtyard-hall-01')||
       (p.id==='courtyard-hall-01'&&q.id==='courtyard-entrance-step-01'))return true;
-  const [qw,qh]=bounds(q);return !overlap(p,q,w,h,qw,qh,margin);
+  const [qw,qh]=bounds(q);
+  return !overlap(p,q,w,h,qw,qh,margin)||shadedUnderstorey(p,q);
  });
 }
 function wallsSafe(entry,p){
