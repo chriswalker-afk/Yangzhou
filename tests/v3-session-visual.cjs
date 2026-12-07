@@ -1,0 +1,25 @@
+'use strict';
+const {chromium}=require('playwright'),fs=require('fs'),crypto=require('crypto'),path=require('path');
+const [width,height]=(process.env.PR63_VIEWPORT||'1440x900').split('x').map(Number);
+const folder=path.join('artifacts/v3/pr63',width+'x'+height);fs.mkdirSync(folder,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});const rows=[];
+ async function image(name){const file=path.join(folder,name+'.png');await page.screenshot({path:file});const bytes=fs.readFileSync(file);rows.push({path:file,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});}
+ try{
+ await page.goto('http://127.0.0.1:8765/session-v3.html');await page.waitForFunction(()=>window.YangzhouV3Session&&window.YangzhouV3SessionUI);await page.waitForTimeout(400);
+ for(const n of [2,3,4]){
+  await page.selectOption('#playerCount',String(n));await image('setup-'+n);
+  await page.click('#start');await page.waitForFunction(()=>!document.querySelector('#draw').disabled);await image('start-'+n);
+  await page.click('#draw');await image('draw-'+n);
+  if(await page.locator('#positions option').count()<2)throw Error('No valid initial position');
+  await page.selectOption('#positions',{index:1});await page.click('#place');await image('claim-'+n);
+  if(!await page.locator('#claimInfo').isVisible())throw Error('No honest activity empty state');
+  await page.click('#pass');await page.click('#end');await image('handoff-'+n);
+  await page.click('#save');await page.reload();await page.click('#load');await image('resume-'+n);
+  page.once('dialog',d=>d.accept());await page.click('#reset');
+ }
+ if(rows.length!==18)throw Error('Expected 18 original screenshots');
+ fs.writeFileSync(path.join(folder,'manifest.json'),JSON.stringify(rows,null,2));
+ console.log('PR63 PASS viewport',width,height,'original PNGs',rows.length);
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
