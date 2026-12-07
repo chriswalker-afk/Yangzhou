@@ -33,17 +33,17 @@ const RECIPES=freeze({
    PNT('wildflower-cluster-02',[64,80],[159,83]),PNT('moss-clump-02',[148,72],[71,83]),
    PNT('small-pebbles-01',[156,160],[72,164]),PNT('moss-clump-03',[61,117],[156,118])]},
  'rock-garden':{theme:'Rockery, bamboo and quiet planting',large:[
-  PNT('bamboo-grove-01',[63,65],[62,149]),PNT('willow-tree-01',[165,155],[166,58])],
+  PNT('bamboo-grove-01',[48,40],[48,178]),PNT('willow-tree-01',[174,176],[175,45])],
   fine:[PNT('moss-clump-03',[84,161]),PNT('small-stones-01',[147,169]),
    PNT('wildflower-cluster-02',[167,65]),PNT('small-pebbles-01',[95,181]),
    PNT('moss-clump-02',[57,181]),PNT('fallen-willow-leaves-02',[176,184])]},
  'pavilion-garden':{theme:'Garden-view pavilion with layered boulders',large:[
-  PNT('garden-rockery-01',[61,160],[161,165]),PNT('bamboo-grove-01',[169,69],[47,60])],
+  PNT('garden-rockery-01',[61,160],[161,164]),PNT('bamboo-grove-01',[166,165],[51,171])],
   fine:[PNT('wildflower-cluster-02',[73,156]),PNT('small-pebbles-01',[175,172]),
    PNT('moss-clump-03',[67,188]),PNT('small-stones-01',[159,188]),
    PNT('fallen-willow-leaves-02',[57,115])]},
  'plum-garden':{theme:'Plum blossoms among stone and moss',large:[
-  PNT('garden-rockery-01',[165,154],[60,151]),PNT('bamboo-grove-01',[61,51],[160,54])],
+  PNT('garden-rockery-01',[172,177],[56,175]),PNT('bamboo-grove-01',[51,49],[168,51])],
   fine:[PNT('plum-petals-01',[138,155],[70,150]),PNT('moss-clump-02',[66,96]),
    PNT('small-stones-01',[156,183]),PNT('wildflower-cluster-02',[78,184]),
    PNT('small-pebbles-01',[146,83]),PNT('moss-clump-03',[175,113])]},
