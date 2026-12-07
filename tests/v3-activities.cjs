@@ -27,7 +27,7 @@ let s=D.initial(5512);
 let g=A.graph(s.tiles);assert.equal(g.components.length,0);
 for(let i=0;i<20;i++){
  const opts=D.options(s);if(!opts.length){s=D.discard(s);continue;}
- const p=opts[(i*7)%opts.length];s=D.place(s,p.x,p.y,p.rotation);g=A.graph(s.tiles);
+ const p=opts[(i*7)%opts.length];const previous=s.tiles;s=D.place(s,p.x,p.y,p.rotation);g=A.graph(s.tiles);const tr=A.transitions(previous,s.tiles);for(const item of tr){assert(item.previous.length<=item.merged+1||item.merged);assert(item.previous.every(k=>k.startsWith('component:'+item.type+':')));}
  assert(g.components.every(x=>x.nodes.every(n=>n.startsWith(x.type+':'))));
  for(const [u,vs] of g.edges)for(const v of vs){assert(g.edges.get(v).has(u));assert.equal(u[0],v[0]);}
  for(const component of g.components)for(const n of component.nodes)assert.equal(g.belong.get(n),component.id);
