@@ -45,9 +45,9 @@ function refresh(){if(!s)return;const actor=S.actor(s),card=S.card(s),placing=s.
  $('commands').textContent=s.commands.length+' validated commands · '+s.claims.length+' visitors committed · no scoring yet';
  draw();
 }
-function command(type,extra={}){if(!s)return;try{s=S.advance(s,{type,playerId:S.actor(s).id,...extra});refresh();info(s.finished?'Deck exhausted. Scoring arrives in PR64.':'Action recorded.');}catch(e){info(e.message,true);}}
+function command(type,extra={}){if(!s)return;try{s=S.advance(s,{type,playerId:S.actor(s).id,...extra});try{localStorage.setItem(S.KEY,S.serialise(s));}catch(_){}refresh();info(s.finished?'Deck exhausted. Scoring arrives in PR64.':'Action recorded.');}catch(e){info(e.message,true);}}
 $('playerCount').onchange=()=>{const n=Number($('playerCount').value);for(let i=2;i<4;i++)$('name'+i).parentElement.hidden=i>=n;};
-$('start').onclick=()=>{try{const n=Number($('playerCount').value),names=Array.from({length:n},(_,i)=>$('name'+i).value.trim()),raw=$('seed').value;if(!/^\d{1,10}$/.test(raw))throw Error('Invalid seed');s=S.setup({names,seed:Number(raw)});$('setup').hidden=true;$('game').hidden=false;refresh();fit();info('Draw the first tile.');}catch(e){info(e.message,true);}};
+$('start').onclick=()=>{try{const n=Number($('playerCount').value),names=Array.from({length:n},(_,i)=>$('name'+i).value.trim()),raw=$('seed').value;if(!/^\d{1,10}$/.test(raw))throw Error('Invalid seed');s=S.setup({names,seed:Number(raw)});try{localStorage.setItem(S.KEY,S.serialise(s));}catch(_){}$('setup').hidden=true;$('game').hidden=false;refresh();fit();info('Draw the first tile.');}catch(e){info(e.message,true);}};
 $('draw').onclick=()=>command('draw');
 $('rotate').onclick=()=>{if(!s||s.phase!=='place')return;const rs=C.rotations(S.card(s).identity);command('rotate',{rotation:rs[(rs.indexOf(s.rotation)+1)%rs.length]});};
 $('positions').onchange=()=>{if(!$('positions').value)return;const [x,y]=$('positions').value.split(',').map(Number);command('select',{x,y});};
