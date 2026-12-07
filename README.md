@@ -1,3 +1,5 @@
+> **PR63 experimental local 2–4-player hot-seat mode (draft):** [Local game](session-v3.html) · [PR63 scope](docs/PR63.md). Separate versioned replay-validated session save, individual visitor ownership and explicit turn phases. **No verified activity claims or scoring yet; do not mistake this for PR64 gameplay.**
+
 # Yangzhou · A Living Scroll
 
 > **PR62 experimental deck mode:** [Draw and build](deck-v3.html) · [Free-build sandbox](playable-v3.html) · [PR62 scope](docs/PR62.md). Separate saves, finite seeded draws and curated upright tile identities; no scoring or multiplayer yet.
