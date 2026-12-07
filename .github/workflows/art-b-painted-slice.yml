@@ -75,13 +75,13 @@ jobs:
           node tests/v3-scoring-visual.cjs
           node tests/v3-art-atlas-visual.cjs
           node tests/v3-art-b-visual.cjs
-      - name: Check all 105 original viewport PNGs and SHA256 manifests
+      - name: Check all 112 original viewport PNGs and SHA256 manifests
         if: always()
         run: |
           python3 - <<'PY'
           import json,pathlib,hashlib,struct
           n=0
-          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19),('art-b',20)):
+          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19),('art-b',27)):
               base=pathlib.Path('artifacts/v3')/stage
               files=list(base.rglob('manifest.json'))
               if stage in ('art-a','art-b'):
@@ -97,8 +97,8 @@ jobs:
                   w,h=struct.unpack('>II',raw[16:24])
                   assert (w,h)==tuple(map(int,'${{ matrix.viewport }}'.split('x'))),(row['path'],(w,h))
                   n+=1
-          assert n==105,n
-          print('ART-B ORIGINAL PNG ACCEPTED',n,'original full-view images; 85 legacy +20 ART-B at 5 viewports')
+          assert n==112,n
+          print('ART-B ORIGINAL PNG ACCEPTED',n,'original full-view images; 85 legacy +27 ART-B at 5 viewports')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
