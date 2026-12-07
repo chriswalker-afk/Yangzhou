@@ -58,16 +58,16 @@ async function run(){
   assert.equal(await page.evaluate(()=>window.YangzhouV3ArtBUI.focus()),'full');
   await shot('06-completed-25-legal-placements','#city');
   await choose('willow-grove','LLLL');await shot('07-fenced-willow-overview','#detail');
-  await page.click('#detail3');const enlarged=await pixel('#detail');await shot('08-real-3x-brushwork','#detail');
+  await page.click('#detail3');const enlarged=await pixel('#detail');await shot('08-real-3x-brushwork','#detail');await shot('08b-willow-rockery-canopy-3x','#detail');
   await page.click('#detail1');assert.notEqual(await pixel('#detail'),enlarged);
-  await choose('courtyard-hall','LLLL');await shot('09-courtyard-source-and-gate','#detail');
-  await choose('tea-street','LSLS');await shot('10-teahouse-connection-and-original-facade','#detail');
-  await choose('shop-street','LSLS');await shot('11-shopfront-food-and-details','#detail');
+  await choose('courtyard-hall','LLLL');await shot('09-courtyard-source-and-gate','#detail');await page.click('#detail3');await shot('09b-planted-outer-courtyard-wall-3x','#detail');await page.click('#detail1');
+  await choose('tea-street','LSLS');await shot('10-teahouse-connection-and-original-facade','#detail');await page.click('#detail3');await shot('10b-shaded-commercial-roofs-3x','#detail');await page.click('#detail1');
+  await choose('shop-street','LSLS');await shot('11-shopfront-food-and-details','#detail');await page.click('#detail3');await shot('11b-shaded-shopfront-3x','#detail');await page.click('#detail1');
   await page.selectOption('#sceneFocus','canal');
   await choose('north-landing','LWLW');await shot('12-pier-with-original-waterside-painting','#detail');
   await choose('stone-bridge','WSWS');await shot('13-correct-east-west-bridge','#detail');
-  await choose('canal-junction','WWLW');await shot('14-original-canal-junction','#detail');
-  await page.click('#showGuides');await shot('15-exact-route-geometry-guides','#city');
+  await choose('canal-junction','WWLW');await shot('14-original-canal-junction','#detail');await page.click('#detail3');await shot('14b-water-junction-with-rooted-woodland-3x','#detail');await page.click('#detail1');
+  await page.click('#showGuides');await shot('15-exact-route-geometry-guides','#city');await page.click('#showGuides');await choose('rock-garden','LLLL');await shot('15b-landscape-wing-and-rockery-1x','#detail');await page.click('#detail3');await shot('15c-landscape-wing-and-rockery-3x','#detail');await page.click('#detail1');await page.click('#showGuides');
   await page.click('#showGuides');await page.click('#showFine');
   await shot('16-comparison-with-details-removed','#city');
   await page.click('#showFine');
@@ -97,9 +97,9 @@ async function run(){
   });
   assert.equal(resumed.tiles,2);assert.equal(resumed.events,0);
   await shot('20-unchanged-scoring-saved-game-replay','#board');
-  assert.equal(rows.length,20);
+  assert.equal(rows.length,27);
   fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(rows,null,2));
-  console.log('ART-B ORIGINAL VISUAL ACCEPTANCE PASS',width+'x'+height,'20 original viewport PNGs plus legacy 85, original SHA-verified 25-tile composition, scoring preview and saved deterministic replay');
+  console.log('ART-B ORIGINAL VISUAL ACCEPTANCE PASS',width+'x'+height,'27 original viewport PNGs plus legacy 85, original SHA-verified 25-tile composition, scoring preview and saved deterministic replay');
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 }
