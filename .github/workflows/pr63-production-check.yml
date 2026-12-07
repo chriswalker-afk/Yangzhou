@@ -28,9 +28,16 @@ jobs:
               expected = (root/path).read_bytes()
               local = hashlib.sha256(expected).hexdigest()
               url = base + path + "?pr63=6c2b5e82"
-              with urllib.request.urlopen(urllib.request.Request(url, headers={"Cache-Control":"no-cache","User-Agent":"Yangzhou-PR63-verifier"}), timeout=35, context=context) as r:
-                  assert r.status == 200 and r.geturl().startswith("https://"), (path,r.status,r.geturl())
-                  body = r.read()
+              for retry in range(8):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers={"Cache-Control":"no-cache","User-Agent":"Yangzhou-PR63-verifier"}), timeout=35, context=context) as r:
+                          assert r.status == 200 and r.geturl().startswith("https://"), (path,r.status,r.geturl())
+                          body = r.read()
+                      break
+                  except Exception as error:
+                      print(f"Public fetch retry {path}: {error!r}, {retry+1}/8", flush=True)
+                      if retry == 7: raise
+                      time.sleep(min(15, 2 + retry*2))
               remote = hashlib.sha256(body).hexdigest()
               assert remote == local, (path, local, remote)
               return path, len(body), local
