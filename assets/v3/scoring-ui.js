@@ -7,7 +7,7 @@ let w=1,h=1,dpr=1,camera={x:110,y:110,scale:1};
 const marks=['●','◆','▲','■'],Tea=window.YangzhouV3TeaAccess,Landmark=window.YangzhouV3LandmarkAccess;
 function info(t,error=false){$('hint').textContent=t;$('hint').dataset.error=String(error);}
 function resize(){const r=canvas.getBoundingClientRect();w=Math.max(1,r.width);h=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);draw();}
-function fit(){if(!s)return;const xs=s.base.deck.tiles.map(t=>t.x),ys=s.base.deck.tiles.map(t=>t.y);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);camera.x=(x0+x1+1)*110;camera.y=(y0+y1+1)*110;camera.scale=Math.max(.002,Math.min(1.4,w/((x1-x0+3)*220),h/((y1-y0+3)*220)));draw();}
+function fit(){if(!s)return;const xs=s.base.deck.tiles.map(t=>t.x),ys=s.base.deck.tiles.map(t=>t.y);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);camera.x=(x0+x1+1)*110;camera.y=(y0+y1+1)*110;camera.scale=Math.max(.002,Math.min(1.4,w/((x1-x0+1.4)*220),h/((y1-y0+1.4)*220)));draw();}
 function zoom(f){camera.scale=Math.max(.002,Math.min(3,camera.scale*f));draw();}
 function visible(x,y){return Math.abs((x+.5)*220-camera.x)<w/(2*camera.scale)+110&&Math.abs((y+.5)*220-camera.y)<h/(2*camera.scale)+110;}
 function paint(t){
@@ -45,6 +45,7 @@ function refresh(){if(!s)return;const actor=S.actor(s),card=S.card(s),placing=s.
  for(const a of claims){const op=document.createElement('option');op.value=a.id;op.textContent=a.type+' · '+a.id;choice.append(op);}if(claims.length)choice.value=claims[0].id;
  choice.disabled=!claims.length;$('claim').disabled=!ready||s.base.phase!=='claim'||!claims.length||!S.available(s).length;
  $('scoreSummary').textContent='Verified score ledger · '+s.events.length+' resolutions · '+Object.values(s.scores).reduce((a,b)=>a+b,0)+' awarded points';
+ $('scoreOverlay').textContent=s.base.players.map((p,i)=>marks[i]+' '+p.name+' '+s.scores[p.id]).join(' · ');
  $('token').replaceChildren(...actor.tokens.filter(t=>t.activityId).map(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' · '+t.activityId;return o;}));
  $('token').disabled=s.base.phase!=='claim'||!$('token').options.length;
  $('commands').textContent=s.base.commands.length+' validated commands · '+s.base.claims.length+' visitors committed · certified scores only';
