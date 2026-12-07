@@ -70,5 +70,5 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.
 canvas.addEventListener('keydown',e=>{const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(v){e.preventDefault();camera.x+=v[0]*60/camera.scale;camera.y+=v[1]*60/camera.scale;draw();}else if(e.key.toLowerCase()==='r'&&!$('rotate').disabled)$('rotate').click();else if(e.key==='+')zoom(1.35);else if(e.key==='-')zoom(1/1.35);});
 new ResizeObserver(resize).observe(canvas);resize();
 R.load().then(art=>{renderer=R.compositor(ctx,art,C.compose);mini=R.compositor(pc,art,C.compose);ready=true;refresh();draw();}).catch(e=>info('Original artwork load failed: '+e.message,true));
-window.YangzhouV3SessionUI={state:()=>s?S.restore(raw()):null};
+window.YangzhouV3SessionUI={state:()=>s?S.restore(raw()):null,camera:()=>({...camera})};
 })();
