@@ -38,7 +38,9 @@ jobs:
         if: always()
         with:
           name: art-b-scene-recipe-source-contracts-and-original-provenance
-          path: artifacts/v3/art-a/ artifacts/v3/art-b/ 
+          path: |
+            artifacts/v3/art-a/
+            artifacts/v3/art-b/
           retention-days: 30
   visual:
     runs-on: ubuntu-latest
