@@ -1,10 +1,49 @@
 'use strict';
 const assert=require('node:assert/strict');
 const A=require('../assets/v3/activity-engine.js'),C=require('../assets/v3/tile-catalogue.js'),D=require('../assets/v3/deck-model.js');
-const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,0);
+const result=A.audit();assert.equal(result.identities,19);assert.equal(result.orientations,30);assert.equal(result.productionClaimable,1);
 assert(result.unverified.some(f=>f.reason==='street-access-pending'));
 assert(result.unverified.some(f=>f.reason==='not-enclosed'));
 assert.deepEqual(A.production(),{eligible:[],completed:[],incomplete:[]});
+
+// The production certificate is derived from actual certified scenery and a
+// visibly painted walkway, not arbitrary keyword metadata or a test fixture.
+const Tea=require('../assets/v3/tea-access.js');
+const teaRotation=C.rotations('tea-street')[0];
+const t=C.tile({id:'tea-production-1',identity:'tea-street',seed:41},0,0,teaRotation);
+assert.equal(Tea.pathway(t).height,13);
+assert.equal(Tea.pathway(t).width,12);
+assert.equal(Tea.pathway(t).entranceAt[1],75);
+assert.equal(Tea.pathway(t).roadAt[1],88);
+const board={tiles:[t],history:[],deck:Array(72)};
+const claim=A.production({base:{deck:board,lastPlacement:{x:0,y:0},claims:[]}});
+assert.equal(claim.eligible.length,1);
+assert.equal(claim.eligible[0].id,'tea:tea-production-1');
+assert.equal(claim.eligible[0].facts.streetAccess,true);
+assert.equal(claim.eligible[0].facts.fullRing,false);
+assert.equal(A.evidence(claim.eligible[0],board).points,5);
+assert.throws(()=>A.evidence({...claim.eligible[0],facts:{...claim.eligible[0].facts,streetAccess:false}},board),/Invalid teahouse geometry witness/);
+assert.throws(()=>A.evidence({...claim.eligible[0],witness:{...claim.eligible[0].witness,path:[[100,75],[110,88]]}},board),/Invalid teahouse geometry witness/);
+// Build a genuine connected 3x3 grid of correctly authored landscape and
+// street tiles around the certified teahouse. Only the middle row has street
+// ports; land adjacency never becomes a fabricated route or enclosure.
+const streetRotation=C.rotations('quiet-street').find(r=>C.recipe('quiet-street',r).signature==='LSLS');
+assert(Number.isInteger(streetRotation));
+const ring=[t];let serial=0;
+for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
+ if(!x&&!y)continue;
+ const horizontal=y===0,id=horizontal?'quiet-street':'willow-grove';
+ ring.push(C.tile({id:'ring-'+(++serial),identity:id,seed:11+serial},x,y,horizontal?streetRotation:0));
+}
+const completeBoard={tiles:ring,history:[],deck:Array(72)};
+assert.equal(A.graph(ring).components.filter(c=>c.type==='S').length,1);
+const settled=A.production({base:{deck:completeBoard,lastPlacement:{x:1,y:1},claims:[]}});
+assert.equal(settled.completed.length,1);
+assert.equal(settled.completed[0].facts.fullRing,true);
+assert.equal(A.evidence(settled.completed[0],completeBoard).points,10);
+const noFootpath={...t,identity:'shop-street'};
+assert.equal(Tea.pathway(noFootpath),null);
+
 const check=(type,f,complete,points,min)=>{const r=A.strictFacts(type,f);assert.equal(r.complete,complete);assert.equal(r.points,points);if(min!==undefined)assert.equal(r.minimum,min);};
 check('morning-tea',{distinctAmenities:7,streetAccess:true,fullRing:true},true,14);
 check('morning-tea',{distinctAmenities:0,streetAccess:false,fullRing:true},false,0,false);
@@ -47,4 +86,4 @@ const witness={id:'garden:a',type:'garden-visit',members:['garden:a'],facts,veri
 assert.equal(A.evidence(witness,s).points,1);
 assert.throws(()=>A.evidence({...witness,witness:{audited:false,boardSize:s.tiles.length}},s));
 assert.throws(()=>A.evidence({...witness,witness:{audited:true,boardSize:1}},s));
-console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; production eligibility 0');
+console.log('PR64 activity proof PASS: 19 identities, 30 orientations, 7 formulas, typed transport networks; 1 certified painted teahouse activity');
