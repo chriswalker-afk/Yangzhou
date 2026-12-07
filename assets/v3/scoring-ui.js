@@ -42,7 +42,7 @@ function refresh(){if(!s)return;const actor=S.actor(s),card=S.card(s),placing=s.
  $('claimInfo').hidden=s.base.phase!=='claim';
  const claims=S.eligibility(s),choice=$('activityChoice');choice.replaceChildren();
  const empty=document.createElement('option');empty.value='';empty.textContent='No certified activities';choice.append(empty);
- for(const a of claims){const op=document.createElement('option');op.value=a.id;op.textContent=a.type+' · '+a.id;choice.append(op);}
+ for(const a of claims){const op=document.createElement('option');op.value=a.id;op.textContent=a.type+' · '+a.id;choice.append(op);}if(claims.length)choice.value=claims[0].id;
  choice.disabled=!claims.length;$('claim').disabled=!ready||s.base.phase!=='claim'||!claims.length||!S.available(s).length;
  $('scoreSummary').textContent='Verified score ledger · '+s.events.length+' resolutions · '+Object.values(s.scores).reduce((a,b)=>a+b,0)+' awarded points';
  $('token').replaceChildren(...actor.tokens.filter(t=>t.activityId).map(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.id+' · '+t.activityId;return o;}));
