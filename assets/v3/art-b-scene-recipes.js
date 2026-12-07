@@ -41,12 +41,12 @@ const RECIPES=freeze({
    PNT('wildflower-cluster-01',[145,158],[75,75]),
    PNT('moss-clump-01',[73,119],[145,119]),
    PNT('small-stones-01',[151,99],[65,98])]},
- 'rock-garden':{theme:'A studied rockery anchored by bamboo, shade trees and pebbles',large:[
+ 'rock-garden':{theme:'Stone garden enclosed visually by one original residence wing and shade trees',large:[
+  // A deliberate painted architectural backdrop takes precedence over
+  // optional planting, so it is never displaced by a later canopy.
+  PNT('courtyard-wing-01',[174,92],[176,87]),
   PNT('bamboo-grove-01',[48,40],[48,178]),
   PNT('willow-tree-01',[174,176],[175,45]),
-  // Architectural garden wing takes priority over secondary rockery: a
-  // deliberately built vertical roof, not another scattered boulder.
-  PNT('courtyard-wing-01',[174,92],[176,87]),
   PNT('garden-rockery-02',[54,184],[163,48])],
   fine:[PNT('moss-clump-03',[84,161]),PNT('small-stones-01',[147,169]),
    PNT('wildflower-cluster-02',[167,65]),PNT('small-pebbles-01',[95,181]),
