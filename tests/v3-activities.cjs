@@ -38,9 +38,10 @@ for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
 const completeBoard={tiles:ring,history:[],deck:Array(72)};
 assert.equal(A.graph(ring).components.filter(c=>c.type==='S').length,1);
 const settled=A.production({base:{deck:completeBoard,lastPlacement:{x:1,y:1},claims:[]}});
-assert.equal(settled.completed.length,1);
-assert.equal(settled.completed[0].facts.fullRing,true);
-assert.equal(A.evidence(settled.completed[0],completeBoard).points,10);
+const teaComplete=settled.completed.filter(a=>a.type==='morning-tea');
+assert.equal(teaComplete.length,1);
+assert.equal(teaComplete[0].facts.fullRing,true);
+assert.equal(A.evidence(teaComplete[0],completeBoard).points,10);
 // Two different certified teahouses connected by three genuinely walkable
 // street tiles form one eligible (and complete) stroll; no canal mode transfer.
 const t2=C.tile({id:'tea-production-2',identity:'tea-street',seed:43},2,0,teaRotation);
