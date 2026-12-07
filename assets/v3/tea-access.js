@@ -26,11 +26,18 @@ function pathway(tile){
  if(p.art.some(a=>a!==art[0]&&Math.abs(a.x-art[0].x)<WIDTH))return null;
  return Object.freeze({id:'tea-to-street-v1',tileId:tile.cardId,x:corridor.x,y:corridor.y,width:corridor.width,height:corridor.height,roadAt:[110,96],entranceAt:[110,75],rule:'morning-tea'});
 }
-function draw(ctx,tile,stone){
+function draw(ctx,tile,texture){
  const p=pathway(tile);if(!p)return false;
  const x=tile.x*220+p.x,y=tile.y*220+p.y;
  ctx.save();ctx.fillStyle='#a69a84';ctx.fillRect(x-1.5,y,p.width+3,p.height);
- ctx.fillStyle=stone||'#d3c6ad';ctx.fillRect(x,y,p.width,p.height);
+ ctx.fillStyle='#d3c6ad';ctx.fillRect(x,y,p.width,p.height);
+ if(texture){
+  const tw=texture.naturalWidth||texture.width,th=texture.naturalHeight||texture.height;
+  if(tw!==480||th!==800)throw Error('Unexpected certified walkway texture');
+  ctx.save();ctx.beginPath();ctx.rect(x,y,p.width,p.height);ctx.clip();
+  for(let yy=y;yy<y+p.height;yy+=20)ctx.drawImage(texture,x,yy,p.width,20);
+  ctx.restore();
+ }
  ctx.strokeStyle='#8e8577';ctx.lineWidth=.8;
  ctx.beginPath();ctx.moveTo(x+2,y+4);ctx.lineTo(x+p.width-2,y+4);ctx.moveTo(x+2,y+9);ctx.lineTo(x+p.width-2,y+9);ctx.stroke();
  ctx.restore();return true;
