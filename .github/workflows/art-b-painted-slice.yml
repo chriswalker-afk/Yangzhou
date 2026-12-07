@@ -81,7 +81,9 @@ jobs:
           n=0
           for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',19),('art-b',20)):
               base=pathlib.Path('artifacts/v3')/stage
-              files=[x for x in base.rglob('manifest.json') if x.parent.name=='${{ matrix.viewport }}']
+              files=list(base.rglob('manifest.json'))
+              if stage in ('art-a','art-b'):
+                  files=[x for x in files if x.parent.name=='${{ matrix.viewport }}']
               assert len(files)==1,(stage,files)
               data=json.loads(files[0].read_text())
               assert len(data)==count,(stage,len(data))
