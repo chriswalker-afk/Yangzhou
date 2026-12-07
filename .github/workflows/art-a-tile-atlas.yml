@@ -1,0 +1,101 @@
+name: ART-A original V3 tile atlas and inherited game acceptance
+on:
+  push:
+    branches: ['feat/art-a-v3-tile-atlas']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-and-maths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check atlas syntax and exact origin source inventory
+        run: |
+          node --check assets/v3/art-atlas-model.js
+          node --check assets/v3/art-atlas-ui.js
+          node --check tests/v3-art-atlas.cjs
+          node --check tests/v3-art-atlas-visual.cjs
+          node tests/v3-art-atlas.cjs
+      - name: Preserve the full PR61–PR64 mathematical and seeded acceptance gates
+        run: |
+          node tests/v3-session.cjs
+          node tests/v3-deck.cjs
+          node tests/v3-deck-balance.cjs
+          node tests/v3-activities.cjs
+          node tests/v3-final-access.cjs
+          node tests/v3-scoring-session.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-a-original-source-inventory-and-19-identity-gaps
+          path: artifacts/v3/art-a/
+          retention-days: 30
+  five-viewport-visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1024x768','768x1024','844x390','390x844']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original browser renderer dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Preserved gameplay and original ART-A visual journeys
+        env:
+          PR61_VIEWPORT: ${{ matrix.viewport }}
+          PR62_VIEWPORT: ${{ matrix.viewport }}
+          PR63_VIEWPORT: ${{ matrix.viewport }}
+          PR64_VIEWPORT: ${{ matrix.viewport }}
+          ARTA_VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/art-a-http.log 2>&1 &
+          sleep 2
+          node tests/v3-sandbox-visual.cjs
+          node tests/v3-deck-visual.cjs
+          node tests/v3-session-visual.cjs
+          node tests/v3-scoring-visual.cjs
+          node tests/v3-art-atlas-visual.cjs
+      - name: Original PNG SHA-256 bytes and viewport acceptance
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,hashlib,struct
+          n=0
+          for stage,count in (('pr61',4),('pr62',7),('pr63',18),('pr64',37),('art-a',14)):
+              base=pathlib.Path('artifacts/v3')/stage
+              files=list(base.rglob('manifest.json'))
+              if stage=='art-a':
+                  files=[x for x in files if x.parent.name=='${{ matrix.viewport }}']
+              assert len(files)==1,(stage,files)
+              data=json.loads(files[0].read_text())
+              assert len(data)==count,(stage,len(data))
+              for row in data:
+                  b=pathlib.Path(row['path']).read_bytes()
+                  assert b[:8]==b'\x89PNG\r\n\x1a\n'
+                  assert len(b)==row['bytes'],row['path']
+                  assert hashlib.sha256(b).hexdigest()==row['sha256'],row['path']
+                  w,h=struct.unpack('>II',b[16:24])
+                  assert (w,h)==tuple(map(int,'${{ matrix.viewport }}'.split('x'))),(row['path'],(w,h))
+                  n+=1
+          assert n==80,n
+          print('ART-A SHA-256 VERIFIED',n,'original PNGs per viewport; preserved 66 PR61–64, added 14 genuine atlas/review files')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-a-original-screens-${{ matrix.viewport }}
+          path: artifacts/v3/
+          retention-days: 30
