@@ -1,0 +1,50 @@
+name: Independent PR63 production HTTPS verification
+on:
+  push:
+    branches: ["verify/pr63-production"]
+permissions:
+  contents: read
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6c2b5e8250a0486e922cfee10a1bab70d0e7bb02
+      - name: Check public deployment against exact accepted merged source bytes
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, json, pathlib, ssl, time, urllib.request
+          base = "https://chriswalker-afk.github.io/Yangzhou/"
+          root = pathlib.Path(".")
+          files = {"index.html","playable-v3.html","deck-v3.html","session-v3.html","tile-topology.js","tile-art-v2.js"}
+          for p in pathlib.Path("assets/v3").rglob("*"):
+              if p.is_file() and p.suffix in (".js", ".webp", ".json"):
+                  if not any(part in ("previews",) for part in p.parts):
+                      files.add(p.as_posix())
+          context = ssl.create_default_context()
+          def verify(path):
+              expected = (root/path).read_bytes()
+              local = hashlib.sha256(expected).hexdigest()
+              url = base + path + "?pr63=6c2b5e82"
+              with urllib.request.urlopen(urllib.request.Request(url, headers={"Cache-Control":"no-cache","User-Agent":"Yangzhou-PR63-verifier"}), timeout=35, context=context) as r:
+                  assert r.status == 200 and r.geturl().startswith("https://"), (path,r.status,r.geturl())
+                  body = r.read()
+              remote = hashlib.sha256(body).hexdigest()
+              assert remote == local, (path, local, remote)
+              return path, len(body), local
+          for attempt in range(20):
+              try:
+                  result = verify("session-v3.html")
+                  print("Session entry HTTPS and SHA-256 verified:", result, flush=True)
+                  break
+              except Exception as e:
+                  print("Deployment not yet matching:", repr(e), flush=True)
+                  if attempt == 19: raise
+                  time.sleep(15)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              records = list(pool.map(verify, sorted(files)))
+          for path, size, sha in records: print(f"VERIFIED HTTPS {path} {size} {sha}")
+          print(f"PR63 PRODUCTION ACCEPTED: {len(records)} public files, exact merged bytes, TLS, HTTP 200; source 6c2b5e8250a0486e922cfee10a1bab70d0e7bb02")
+          PY
